@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nudge gallery: options</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" />
+<style>
+  /* Standalone prototype: four ways to hang Nudge's screenshots on the
+     Projects section's violet field. Not part of the app or the build. */
+  @font-face {
+    font-family: 'TBJ Orcherum Mini';
+    src: url('/fonts/TBJ-Orcherum.woff2') format('woff2');
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: light dark;
+    --violet: light-dark(#6d28d9, #a78bfa);
+    --on: light-dark(#f8f1e1, #16171d);
+    --on-soft: color-mix(in srgb, var(--on) 80%, transparent);
+    --hair: color-mix(in srgb, var(--on) 34%, transparent);
+    --ink: #16171d;
+    --cream: #f8f1e1;
+    --display: 'TBJ Orcherum Mini', 'General Sans', sans-serif;
+    --sans: 'General Sans', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--violet);
+    color: var(--on);
+    font: 400 16px/1.55 var(--sans);
+  }
+  img { display: block; width: 100%; height: auto; }
+
+  .bar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center;
+    padding: 0.85rem clamp(1rem, 4vw, 3rem);
+    background: color-mix(in srgb, var(--violet) 88%, black);
+    font: 500 0.875rem/1 var(--sans);
+  }
+  .bar a { color: var(--on); text-underline-offset: 0.25em; text-decoration-color: var(--hair); }
+  .bar label { display: inline-flex; gap: 0.4rem; align-items: center; margin-left: auto; cursor: pointer; }
+  .bar button {
+    font: inherit; color: var(--violet); background: var(--on); border: 0;
+    border-radius: 8px; padding: 0.45rem 0.7rem; cursor: pointer;
+  }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 6rem; }
+  section { padding: 4.5rem 0 3rem; border-bottom: 1px solid var(--hair); }
+  .label { font: 400 0.75rem/1 var(--mono); letter-spacing: 0.06em; opacity: 0.8; }
+  h2 { margin: 0.6rem 0 0.4rem; font: 400 2rem/1.05 var(--display); }
+  .why { margin: 0 0 2.5rem; max-width: 70ch; color: var(--on-soft); }
+
+  /* ---------- The shared effect: comes into focus, from the centre out --- */
+  /* A sharp copy over a blurred one, revealed by a radial mask that grows,
+     like the painting on Nudge's focus screen. Off under reduced motion. */
+  @property --r { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+  .focus { position: relative; overflow: hidden; }
+  .focus > img:first-child { filter: blur(14px) saturate(0.7); transform: scale(1.06); }
+  .focus > img + img {
+    position: absolute; inset: 0; height: 100%; object-fit: cover;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 var(--r), transparent calc(var(--r) + 18%));
+            mask-image: radial-gradient(circle at 50% 50%, #000 var(--r), transparent calc(var(--r) + 18%));
+    transition: --r 2.2s cubic-bezier(.3,.6,.2,1);
+  }
+  .focus.in > img + img { --r: 120%; }
+  body.no-focus .focus > img:first-child { filter: none; transform: none; }
+  body.no-focus .focus > img + img { --r: 120%; transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .focus > img:first-child { filter: none; transform: none; }
+    .focus > img + img { --r: 120%; transition: none; }
+  }
+
+  video { display: block; width: 100%; height: auto; }
+
+  /* ---------- A. Gallery wall -------------------------------------------- */
+  /* Hung like paintings: a cream mat in a thin dark frame, a shadow cast on
+     the wall, and a museum placard under each. A salon hang, mixed sizes. */
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 3rem 2rem;
+    align-items: start;
+    padding: 1rem 0;
+  }
+  .piece { margin: 0; }
+  .piece .frame {
+    padding: clamp(10px, 1.6vw, 22px);
+    background: var(--cream);
+    border: 6px solid var(--ink);
+    box-shadow: 14px 22px 30px -10px rgba(20, 0, 50, 0.55), 0 1px 0 rgba(255,255,255,.2) inset;
+  }
+  .piece .frame > * { box-shadow: 0 0 0 1px rgba(0,0,0,.18); }
+  .placard {
+    margin: 1rem 0 0; display: inline-block;
+    padding: 0.55rem 0.75rem; background: var(--cream); color: var(--ink);
+    font: 400 0.7rem/1.45 var(--mono); box-shadow: 2px 3px 6px rgba(20,0,50,.35);
+  }
+  .placard b { display: block; font: 500 0.8rem/1.3 var(--sans); }
+  .w-today { grid-column: 1 / 9; }
+  .w-phone { grid-column: 9 / 13; grid-row: span 2; margin-top: 3rem; }
+  .w-project { grid-column: 1 / 5; }
+  .w-focus { grid-column: 5 / 9; margin-top: 2rem; }
+  .w-clip { grid-column: 3 / 8; }
+
+  /* ---------- B. Scattered prints ---------------------------------------- */
+  /* Prints dropped on a table: white borders, each at its own angle,
+     overlapping. Hover (or focus) straightens one and brings it forward. */
+  .table { position: relative; height: clamp(520px, 58vw, 720px); }
+  .print {
+    position: absolute; margin: 0;
+    padding: 10px 10px 2.4rem; background: #fffdf7; color: var(--ink);
+    box-shadow: 0 18px 40px -12px rgba(20,0,50,.6);
+    transform: rotate(var(--rot)); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+    cursor: zoom-in;
+  }
+  .print figcaption {
+    position: absolute; left: 12px; bottom: 0.6rem;
+    font: 400 1.05rem/1 var(--display); letter-spacing: 0.02em;
+  }
+  .print:hover, .print:focus-visible {
+    transform: rotate(0deg) scale(1.05); z-index: 10;
+    box-shadow: 0 30px 60px -14px rgba(20,0,50,.7); outline: none;
+  }
+  .p-today { left: 0; top: 4%; width: 56%; --rot: -3deg; z-index: 3; }
+  .p-project { left: 44%; top: 0; width: 38%; --rot: 4deg; z-index: 2; }
+  .p-focus { left: 30%; top: 48%; width: 40%; --rot: -1.5deg; z-index: 4; }
+  .p-phone { right: 0; top: 22%; width: 19%; --rot: 7deg; z-index: 5; }
+  .p-clip { left: 3%; top: 64%; width: 30%; --rot: 2.5deg; z-index: 5; }
+
+  /* ---------- C. Device stage -------------------------------------------- */
+  /* One composed scene with depth: the Today window in front, the project
+     window behind it, the phone in its bezel overlapping the corner, and a
+     glow of the focus painting behind everything. */
+  .stage { position: relative; height: clamp(460px, 52vw, 660px); isolation: isolate; }
+  .stage .glow {
+    position: absolute; inset: 8% 10% 0 30%; z-index: -1;
+    background: url('/projects/nudge/nudge-focus.webp') center / cover;
+    filter: blur(60px) saturate(1.4); opacity: .75; border-radius: 50%;
+  }
+  .win {
+    position: absolute; margin: 0; overflow: hidden;
+    border-radius: 12px; background: #0e0f13;
+    box-shadow: 0 40px 80px -24px rgba(10,0,30,.75), 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .win .chrome {
+    display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px;
+    background: #1c1e26; color: #9ca3af; font: 500 0.7rem/1 var(--sans);
+  }
+  .win .chrome i { width: 10px; height: 10px; border-radius: 50%; background: #3a3d4a; }
+  .win .chrome span { margin-left: 8px; }
+  .s-project { right: 0; top: 0; width: 52%; transform: translateY(0) scale(.96); opacity: .92; }
+  .s-today { left: 0; top: 16%; width: 72%; z-index: 2; }
+  .phone {
+    position: absolute; right: 4%; bottom: 0; width: 19%; z-index: 3; margin: 0;
+    padding: 8px; border-radius: 30px; background: #0b0b0f;
+    box-shadow: 0 40px 70px -20px rgba(10,0,30,.8), 0 0 0 1px rgba(255,255,255,.12);
+  }
+  .phone > * { border-radius: 23px; overflow: hidden; }
+  .stage-caps {
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.5rem;
+    font: 400 0.8rem/1.3 var(--mono); color: var(--on-soft);
+  }
+
+  /* ---------- D. Tilted plane -------------------------------------------- */
+  /* A wall of screens laid on a tilted plane, like product pages do.
+     Hovering the plane lays it flat so the shots can be read. */
+  .plane-wrap { perspective: 1800px; padding: 2rem 0 4rem; overflow: hidden; }
+  .plane {
+    display: grid; grid-template-columns: 1.6fr 1fr 0.6fr; gap: 1.25rem; align-items: start;
+    transform: rotateX(28deg) rotateZ(-14deg) scale(.92);
+    transform-origin: 50% 40%;
+    transition: transform .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .plane-wrap:hover .plane, .plane-wrap:focus-within .plane { transform: none; }
+  .tile {
+    margin: 0; border-radius: 12px; overflow: hidden;
+    box-shadow: -24px 34px 50px -20px rgba(10,0,30,.7), 0 0 0 1px rgba(255,255,255,.1);
+  }
+  .plane .col { display: grid; gap: 1.25rem; }
+
+  /* ---------- Narrow -------------------------------------------------------- */
+  @media (max-width: 760px) {
+    .wall { grid-template-columns: 1fr; gap: 2.5rem; }
+    .wall > * { grid-column: 1 / -1 !important; grid-row: auto !important; margin-top: 0 !important; }
+    .w-phone { max-width: 60%; }
+    .table, .stage { height: auto; display: grid; gap: 1.5rem; }
+    .print, .win, .phone { position: relative; inset: auto; width: auto; transform: rotate(var(--rot, 0deg)); }
+    .phone { width: 55%; justify-self: center; }
+    .plane { grid-template-columns: 1fr; transform: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <a href="#wall">A. Gallery wall</a>
+    <a href="#prints">B. Scattered prints</a>
+    <a href="#stage">C. Device stage</a>
+    <a href="#plane">D. Tilted plane</a>
+    <label><input type="checkbox" id="focus-toggle" checked /> Comes into focus</label>
+    <button type="button" id="replay">Replay focus</button>
+  </div>
+
+  <main>
+    <!-- A ----------------------------------------------------------------->
+    <section id="wall">
+      <div class="label">OPTION A</div>
+      <h2>Gallery wall</h2>
+      <p class="why">The screenshots hang like paintings, with a cream mat, a thin frame and a museum placard under each, in a mixed-size salon hang. It plays on the app's own idea, a painting that comes into focus as you work, and it's the most "art show" of the four. The placards could carry a little test data, too.</p>
+      <div class="wall">
+        <figure class="piece w-today">
+          <div class="frame"><div class="focus" data-src="/projects/nudge/nudge-today.webp"></div></div>
+          <figcaption class="placard"><b>Today</b>Nudge, 2026 · Electron, SQLite<br />One card up next, a 10 minute start</figcaption>
+        </figure>
+        <figure class="piece w-phone">
+          <div class="frame"><div class="focus" data-src="/projects/nudge/nudge-phone.webp"></div></div>
+          <figcaption class="placard"><b>On my phone</b>PWA, synced through a relay<br />Encrypted before it leaves</figcaption>
+        </figure>
+        <figure class="piece w-project">
+          <div class="frame"><div class="focus" data-src="/projects/nudge/nudge-project.webp"></div></div>
+          <figcaption class="placard"><b>A page per project</b>Momentum, 12 weeks</figcaption>
+        </figure>
+        <figure class="piece w-focus">
+          <div class="frame"><div class="focus" data-src="/projects/nudge/nudge-focus.webp"></div></div>
+          <figcaption class="placard"><b>Focus screen</b>A painting sharpens, centre out</figcaption>
+        </figure>
+        <figure class="piece w-clip">
+          <div class="frame"><video src="/projects/nudge/nudge-progress-drag.mp4" poster="/projects/nudge/nudge-progress-drag-poster.webp" autoplay muted loop playsinline></video></div>
+          <figcaption class="placard"><b>Progress, dragged</b>Loop, 10 s · red toward green</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- B ----------------------------------------------------------------->
+    <section id="prints">
+      <div class="label">OPTION B</div>
+      <h2>Scattered prints</h2>
+      <p class="why">Prints dropped on a table, each at its own angle, overlapping, with captions in the display face. Hovering one straightens it and brings it to the front. It's playful and personal, and it fits a side project. The trade-off: overlaps hide parts of each shot until it's hovered. On phones it falls back to a straight stack.</p>
+      <div class="table">
+        <figure class="print p-project" tabindex="0"><div class="focus" data-src="/projects/nudge/nudge-project.webp"></div><figcaption>a page per project</figcaption></figure>
+        <figure class="print p-today" tabindex="0"><div class="focus" data-src="/projects/nudge/nudge-today.webp"></div><figcaption>today</figcaption></figure>
+        <figure class="print p-focus" tabindex="0"><div class="focus" data-src="/projects/nudge/nudge-focus.webp"></div><figcaption>focus screen</figcaption></figure>
+        <figure class="print p-phone" tabindex="0"><div class="focus" data-src="/projects/nudge/nudge-phone.webp"></div><figcaption>on my phone</figcaption></figure>
+        <figure class="print p-clip" tabindex="0"><video src="/projects/nudge/nudge-progress-drag.mp4" poster="/projects/nudge/nudge-progress-drag-poster.webp" autoplay muted loop playsinline></video><figcaption>drag it green</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- C ----------------------------------------------------------------->
+    <section id="stage">
+      <div class="label">OPTION C</div>
+      <h2>Device stage</h2>
+      <p class="why">One composed scene with depth: the Today window in front, the project window behind it, the phone in its bezel over the corner, and a soft glow of the focus painting behind them all. It says "this is a real product on real devices" at a glance. It's the most polished and the least crafty, and the window chrome is ours, not Windows'.</p>
+      <div class="stage">
+        <div class="glow" aria-hidden="true"></div>
+        <figure class="win s-project"><div class="chrome"><i></i><i></i><i></i><span>Nudge · Release a 4-song EP</span></div><div class="focus" data-src="/projects/nudge/nudge-project.webp"></div></figure>
+        <figure class="win s-today"><div class="chrome"><i></i><i></i><i></i><span>Nudge · Today</span></div><div class="focus" data-src="/projects/nudge/nudge-today.webp"></div></figure>
+        <figure class="phone"><div class="focus" data-src="/projects/nudge/nudge-phone.webp"></div></figure>
+      </div>
+      <div class="stage-caps"><span>01 · Today, on Windows</span><span>02 · A page per project</span><span>03 · On my phone, synced</span></div>
+    </section>
+
+    <!-- D ----------------------------------------------------------------->
+    <section id="plane">
+      <div class="label">OPTION D</div>
+      <h2>Tilted plane</h2>
+      <p class="why">Every screen laid out on a tilted plane, in the style of product launch pages. Hovering lays it flat so the shots can be read. It's striking and on trend, but it's the furthest from the rest of the site's flat, editorial look, and text on a tilted shot can't be read until it's flat.</p>
+      <div class="plane-wrap" tabindex="0">
+        <div class="plane">
+          <div class="col">
+            <figure class="tile"><div class="focus" data-src="/projects/nudge/nudge-today.webp"></div></figure>
+            <figure class="tile"><video src="/projects/nudge/nudge-progress-drag.mp4" poster="/projects/nudge/nudge-progress-drag-poster.webp" autoplay muted loop playsinline></video></figure>
+          </div>
+          <div class="col">
+            <figure class="tile"><div class="focus" data-src="/projects/nudge/nudge-project.webp"></div></figure>
+            <figure class="tile"><div class="focus" data-src="/projects/nudge/nudge-focus.webp"></div></figure>
+          </div>
+          <div class="col">
+            <figure class="tile"><div class="focus" data-src="/projects/nudge/nudge-phone.webp"></div></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+  // Each .focus gets a blurred copy and a sharp copy of its image; the sharp
+  // one is unmasked from the centre out when it scrolls into view.
+  const holders = [...document.querySelectorAll('.focus')]
+  for (const holder of holders) {
+    const src = holder.dataset.src
+    holder.innerHTML = `<img src="${src}" alt="" aria-hidden="true" /><img src="${src}" alt="" />`
+  }
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        // A beat after it arrives, so the blur is seen first.
+        setTimeout(() => entry.target.classList.add('in'), 250)
+        observer.unobserve(entry.target)
+      }
+    }
+  }, { threshold: 0.35 })
+  holders.forEach((holder) => observer.observe(holder))
+
+  document.getElementById('focus-toggle').addEventListener('change', (event) => {
+    document.body.classList.toggle('no-focus', !event.target.checked)
+  })
+  document.getElementById('replay').addEventListener('click', () => {
+    holders.forEach((holder) => holder.classList.remove('in'))
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      holders.forEach((holder) => {
+        const box = holder.getBoundingClientRect()
+        if (box.bottom > 0 && box.top < innerHeight) setTimeout(() => holder.classList.add('in'), 250)
+        else observer.observe(holder)
+      })
+    }))
+  })
+</script>
+</body>
+</html>
