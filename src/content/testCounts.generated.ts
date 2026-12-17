@@ -5,7 +5,7 @@ export const testCounts = {
     {
       "id": "vitest",
       "label": "Vitest + Testing Library",
-      "count": 267
+      "count": 266
     },
     {
       "id": "cypress-component",

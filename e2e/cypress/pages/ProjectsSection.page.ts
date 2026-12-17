@@ -1,10 +1,10 @@
 export type StageId = 'pipeline' | 'static' | 'unit' | 'component' | 'e2e'
 export type Framework = 'playwright' | 'cypress' | 'postman'
 
-export type PrintId = 'today' | 'project' | 'focus' | 'phone' | 'clip'
+export type PieceId = 'today' | 'project' | 'focus' | 'phone' | 'clip'
 
 // The Projects section: three numbered projects, each a row that opens in
-// place. Nudge (a desktop app, its screens laid out as prints) starts open;
+// place. Nudge (a desktop app, its screens hung on a gallery wall) starts open;
 // this site's own testing (its CI pipeline, which is also how its code is
 // browsed) and the separate API suite start closed.
 export class ProjectsSection {
@@ -64,9 +64,9 @@ export class ProjectsSection {
     return this.nudgeProject.findByRole('button', { name: /^Open:/ })
   }
 
-  /** One of Nudge's prints: a screenshot, or the clip, with its caption. */
-  print(id: PrintId): Cypress.Chainable<JQuery> {
-    return this.nudgeProject.findByTestId(`print-${id}`)
+  /** One of Nudge's pieces on the wall: a screenshot, or the clip, with its placard. */
+  piece(id: PieceId): Cypress.Chainable<JQuery> {
+    return this.nudgeProject.findByTestId(`piece-${id}`)
   }
 
   get nudgeRepoLink(): Cypress.Chainable<JQuery> {

@@ -6,8 +6,8 @@ import LoopingClip from '../../atoms/LoopingClip/LoopingClip'
 import Reveal from '../../atoms/Reveal/Reveal'
 import CodePanel from '../../molecules/CodePanel/CodePanel'
 import PipelineStages from '../../molecules/PipelineStages/PipelineStages'
-import PrintTable from '../../molecules/PrintTable/PrintTable'
-import type { Print, PrintPlacement } from '../../molecules/PrintTable/PrintTable'
+import GalleryWall from '../../molecules/GalleryWall/GalleryWall'
+import type { Piece, WallPlacement } from '../../molecules/GalleryWall/GalleryWall'
 import SectionHeader from '../../molecules/SectionHeader/SectionHeader'
 import StatStrip from '../../molecules/StatStrip/StatStrip'
 import { apiTestingIntro } from '../../../content/apiTesting'
@@ -131,41 +131,44 @@ function ProjectRow({ project, open, onToggle, repo, intro, children }: ProjectR
   )
 }
 
-// Where each of Nudge's prints lies on the table, wide: Today biggest, on
-// the left; the project page behind it, top right; the focus screen across
-// the middle; the phone on top at the right edge; the clip low left.
-const printPlacements: Record<string, PrintPlacement> = {
-  today: { x: 0, y: 4, width: 56, rotate: -3, layer: 3 },
-  project: { x: 44, y: 0, width: 38, rotate: 4, layer: 2 },
-  focus: { x: 34, y: 48, width: 40, rotate: -1.5, layer: 4 },
-  phone: { x: 81, y: 22, width: 19, rotate: 7, layer: 5, narrowWidth: 45 },
-  clip: { x: 3, y: 64, width: 28, rotate: 2.5, layer: 5 },
+// Where each of Nudge's pieces hangs, wide, on the wall's 12 columns: Today
+// biggest, top left; the phone beside it, hanging lower, down two rows;
+// the project page and the focus screen under Today, the focus screen a
+// little lower; the clip below, off centre.
+const wallPlacements: Record<string, WallPlacement> = {
+  today: { column: '1 / 9' },
+  phone: { column: '9 / 13', row: '1 / 3', drop: 3, narrowWidth: 60 },
+  project: { column: '1 / 5' },
+  focus: { column: '5 / 9', drop: 2 },
+  clip: { column: '3 / 8' },
 }
 
 const { shots, clip } = nudgeMedia
 
 // In reading order: the screenshots, then the clip.
-const nudgePrints: Print[] = [
+const nudgePieces: Piece[] = [
   ...shots.map((shot) => ({
     id: shot.id,
-    caption: shot.caption,
-    placement: printPlacements[shot.id],
+    title: shot.caption,
+    details: shot.details,
+    placement: wallPlacements[shot.id],
     media: <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" />,
   })),
   {
     id: clip.id,
-    caption: clip.caption,
-    placement: printPlacements[clip.id],
+    title: clip.caption,
+    details: clip.details,
+    placement: wallPlacements[clip.id],
     media: <LoopingClip src={clip.src} poster={clip.poster} label={clip.label} width={clip.width} height={clip.height} />,
   },
 ]
 
-// Nudge opened: its screens as prints scattered on a table, across the
-// row, then the story beside how it's tested.
+// Nudge opened: its screens hung on a gallery wall, across the row, then
+// the story beside how it's tested.
 function NudgeDetails() {
   return (
     <div className={styles.nudgeInner}>
-      <PrintTable prints={nudgePrints} label="Screens from Nudge" />
+      <GalleryWall pieces={nudgePieces} label="Screens from Nudge" />
 
       <div className={styles.nudgeText}>
         <div className={styles.nudgeStory}>

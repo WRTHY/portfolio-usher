@@ -1,12 +1,10 @@
-import type { Locator } from '@playwright/test'
 import { test, expect } from './fixtures'
 
-// A print's tilt, in degrees, read from its computed transform.
-const tiltOf = (print: Locator) =>
-  print.evaluate((element) => {
-    const { a, b } = new DOMMatrix(getComputedStyle(element).transform)
-    return Math.round((Math.atan2(b, a) * 180) / Math.PI * 10) / 10
-  })
+type Box = { x: number; y: number; width: number; height: number }
+
+// Whether two boxes overlap, at all.
+const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 
 test.describe('projects', () => {
   test("the pipeline draws the site's CI in tiers, and each stage opens its code", async ({ portfolioPage }) => {
@@ -134,22 +132,27 @@ test.describe('projects', () => {
     }
   })
 
-  test('a hovered print straightens and comes to the top', async ({ portfolioPage }) => {
+  test('the pieces hang side by side and above one another, none covering another', async ({ portfolioPage }) => {
     await portfolioPage.goto()
-    const print = portfolioPage.projects.print('project')
-    await print.scrollIntoViewIfNeeded()
+    const ids = ['today', 'project', 'focus', 'phone', 'clip'] as const
+    await portfolioPage.projects.piece('clip').scrollIntoViewIfNeeded()
 
-    expect(await tiltOf(print)).toBe(4)
-
-    await print.hover()
-
-    await expect.poll(() => tiltOf(print)).toBe(0)
-    await expect(print).toHaveCSS('z-index', '10')
+    const boxes = await Promise.all(ids.map(async (id) => (await portfolioPage.projects.piece(id).boundingBox())!))
+    // A salon hang, not a pile: every pair of pieces apart, frames and
+    // placards included, so each screen is seen whole.
+    boxes.forEach((box, i) => boxes.slice(i + 1).forEach((other, j) => {
+      expect(overlaps(box, other), `${ids[i]} and ${ids[i + 1 + j]}`).toBe(false)
+    }))
+    // Wide, Today and the phone share a row: the phone beside it, not under.
+    const [today, , , phone] = boxes
+    expect(phone.x).toBeGreaterThan(today.x + today.width)
+    // ...and starts before Today ends: in its row, not dropped to the next.
+    expect(phone.y).toBeLessThan(today.y + today.height)
   })
 
   test('the clip plays on a loop, muted, named for screen readers', async ({ portfolioPage }) => {
     await portfolioPage.goto()
-    const video = portfolioPage.projects.print('clip').locator('video')
+    const video = portfolioPage.projects.piece('clip').locator('video')
 
     await expect(video).toHaveAttribute('aria-label', /progress bar/)
     await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.muted && element.loop)).toBe(true)
@@ -162,7 +165,7 @@ test.describe('projects', () => {
 
     test('the clip is a still, with no video to start playing', async ({ portfolioPage }) => {
       await portfolioPage.goto()
-      const clip = portfolioPage.projects.print('clip')
+      const clip = portfolioPage.projects.piece('clip')
 
       await expect(clip.locator('video')).toHaveCount(0)
       await expect(clip.getByRole('img', { name: /progress bar/ })).toHaveAttribute('src', /poster/)
