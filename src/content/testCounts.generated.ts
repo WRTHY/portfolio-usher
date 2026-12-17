@@ -5,7 +5,7 @@ export const testCounts = {
     {
       "id": "vitest",
       "label": "Vitest + Testing Library",
-      "count": 255
+      "count": 267
     },
     {
       "id": "cypress-component",
@@ -15,12 +15,12 @@ export const testCounts = {
     {
       "id": "playwright",
       "label": "Playwright E2E",
-      "count": 49
+      "count": 54
     },
     {
       "id": "cypress-e2e",
       "label": "Cypress E2E",
-      "count": 39
+      "count": 42
     }
   ]
 } as const

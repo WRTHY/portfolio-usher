@@ -1,0 +1,29 @@
+/* No boxes: a hairline above, like the rows' dividers, then a 2×2 grid. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* The value reads first, above its label, though the label comes first in
+   the markup (a <dt> before its <dd>). */
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.value {
+  margin: 0;
+  font: 400 1.5rem / 1.1 var(--mono);
+  color: var(--text-h);
+}
+
+.label {
+  font: 400 0.875rem / 1.35 var(--sans);
+  color: var(--text);
+}

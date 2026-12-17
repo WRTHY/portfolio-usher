@@ -3,11 +3,15 @@ import type { Locator, Page } from '@playwright/test'
 export type StageId = 'pipeline' | 'static' | 'unit' | 'component' | 'e2e'
 export type Framework = 'playwright' | 'cypress' | 'postman'
 
-// The Projects section: two numbered projects, each a row that opens in
-// place. This site's own testing (its CI pipeline, which is also how its
-// code is browsed) starts open; the separate API suite starts closed.
+export type PrintId = 'today' | 'project' | 'focus' | 'phone' | 'clip'
+
+// The Projects section: three numbered projects, each a row that opens in
+// place. Nudge (a desktop app, its screens laid out as prints) starts open;
+// this site's own testing (its CI pipeline, which is also how its code is
+// browsed) and the separate API suite start closed.
 export class ProjectsSection {
   readonly section: Locator
+  readonly nudgeProject: Locator
   readonly siteProject: Locator
   readonly apiProject: Locator
   // The site's code panel. Every file panel is force-mounted at once (see
@@ -19,6 +23,7 @@ export class ProjectsSection {
 
   constructor(page: Page) {
     this.section = page.locator('#projects')
+    this.nudgeProject = this.section.getByTestId('project-nudge')
     this.siteProject = this.section.getByTestId('project-site')
     this.apiProject = this.section.getByTestId('project-api')
     this.activeCodePanel = this.siteProject.getByTestId('active-code-panel')
@@ -26,7 +31,7 @@ export class ProjectsSection {
     this.activeFileNote = this.siteProject.getByTestId('active-file-note')
   }
 
-  /** An entry in the index beside the title (01, 02), which jumps to it. */
+  /** An entry in the index beside the title (01 to 03), which jumps to it. */
   indexLink(name: RegExp): Locator {
     return this.section.getByRole('list', { name: 'Projects in this section' }).getByRole('link', { name })
   }
@@ -47,6 +52,19 @@ export class ProjectsSection {
     return this.siteProject.getByRole('tab', { name })
   }
 
+  get nudgeToggle(): Locator {
+    return this.nudgeProject.getByRole('button', { name: /^Open:/ })
+  }
+
+  /** One of Nudge's prints: a screenshot, or the clip, with its caption. */
+  print(id: PrintId): Locator {
+    return this.nudgeProject.getByTestId(`print-${id}`)
+  }
+
+  get nudgeRepoLink(): Locator {
+    return this.nudgeProject.getByRole('link', { name: /^Repo in Github:/ })
+  }
+
   get siteToggle(): Locator {
     return this.siteProject.getByRole('button', { name: /^Open:/ })
   }
@@ -61,6 +79,11 @@ export class ProjectsSection {
 
   get apiActiveCodePanel(): Locator {
     return this.apiProject.getByTestId('active-code-panel')
+  }
+
+  /** This site's project starts closed: open it to reach its pipeline and code. */
+  async openSite() {
+    await this.siteToggle.click()
   }
 
   async selectStage(id: StageId) {
