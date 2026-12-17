@@ -268,38 +268,29 @@ describe('Projects', () => {
     expect(dashboard).toHaveAttribute('target', '_blank')
   })
 
-  it("lays Nudge's screens out as captioned prints, each image named by what it shows", () => {
+  it("hangs Nudge's screens on a wall, each image named by what it shows, with its placard", () => {
     render(<Projects />)
-    const prints = nudge().getByRole('group', { name: 'Screens from Nudge' })
+    const wall = nudge().getByRole('group', { name: 'Screens from Nudge' })
 
     // In reading order: the four screenshots, then the clip.
-    expect(within(prints).getAllByRole('figure').map((print) => print.dataset.testid)).toEqual([
-      ...nudgeMedia.shots.map((shot) => `print-${shot.id}`),
-      'print-clip',
+    expect(within(wall).getAllByRole('figure').map((piece) => piece.dataset.testid)).toEqual([
+      ...nudgeMedia.shots.map((shot) => `piece-${shot.id}`),
+      'piece-clip',
     ])
+    ;[...nudgeMedia.shots, nudgeMedia.clip].forEach((item) => {
+      const piece = within(wall).getByTestId(`piece-${item.id}`)
+      // The placard is the figure's caption: its title, then its lines.
+      // (jsdom doesn't name figures from their captions, so check the pairing.)
+      const placard = within(piece).getByText(item.caption).closest('figcaption')
+      expect(placard).toHaveTextContent([item.caption, ...item.details].join(''))
+    })
     nudgeMedia.shots.forEach((shot) => {
-      const print = within(prints).getByTestId(`print-${shot.id}`)
-      const img = within(print).getByRole('img', { name: shot.alt })
+      const img = within(within(wall).getByTestId(`piece-${shot.id}`)).getByRole('img', { name: shot.alt })
       expect(img).toHaveAttribute('src', shot.src)
       // Their own size, so the page holds their space before they load.
       expect(img).toHaveAttribute('width', String(shot.width))
       expect(img).toHaveAttribute('height', String(shot.height))
-      // Captioned on the print itself (jsdom doesn't name figures from
-      // their captions, so check the pairing).
-      expect(within(print).getByText(shot.caption).tagName).toBe('FIGCAPTION')
     })
-    expect(within(prints).getByTestId('print-clip')).toHaveTextContent(nudgeMedia.clip.caption)
-  })
-
-  it('each print is a tab stop, so its covered part can be brought into view from the keyboard', async () => {
-    const user = userEvent.setup()
-    render(<Projects />)
-
-    nudge().getByRole('link', { name: new RegExp(projectsCopy.repoLink) }).focus()
-    // The "+" comes next, then the first print.
-    await user.tab()
-    await user.tab()
-    expect(nudge().getByTestId('print-today')).toHaveFocus()
   })
 
   it('a click inside Nudge\'s opened region leaves it open; a click on its intro folds it', async () => {

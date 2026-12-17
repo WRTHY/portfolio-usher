@@ -121,21 +121,23 @@ describe('projects', () => {
       .each(($img) => expect($img.attr('alt')).to.have.length.greaterThan(20))
   })
 
-  // Cypress has no native hover, so this is the keyboard's way in: focusing
-  // a print (Tab, or a tap) straightens it, as hovering does.
-  it('a focused print straightens and comes to the top', () => {
-    const tilt = ($print: JQuery) => {
-      const { a, b } = new DOMMatrix(getComputedStyle($print[0]).transform)
-      return Math.round((Math.atan2(b, a) * 180) / Math.PI * 10) / 10
-    }
+  it('the pieces hang apart, none covering another, the phone beside Today', () => {
+    const ids = ['today', 'project', 'focus', 'phone', 'clip'] as const
+    portfolioPage.projects.piece('clip').scrollIntoView()
 
-    portfolioPage.projects.print('project').scrollIntoView().should(($print) => expect(tilt($print)).to.equal(4))
-
-    portfolioPage.projects.print('project').focus()
-
-    portfolioPage.projects
-      .print('project')
-      .should(($print) => expect(tilt($print)).to.equal(0))
-      .and('have.css', 'z-index', '10')
+    portfolioPage.projects.nudgeProject.findAllByRole('figure').should(($pieces) => {
+      expect($pieces.toArray().map((piece) => piece.dataset.testid)).to.deep.equal(ids.map((id) => `piece-${id}`))
+      const boxes = $pieces.toArray().map((piece) => piece.getBoundingClientRect())
+      boxes.forEach((box, i) =>
+        boxes.slice(i + 1).forEach((other, j) => {
+          const apart = box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top
+          expect(apart, `${ids[i]} and ${ids[i + 1 + j]} apart`).to.equal(true)
+        }),
+      )
+      // Wide, the phone hangs beside Today, in its row, not dropped below it.
+      const [today, , , phone] = boxes
+      expect(phone.left).to.be.greaterThan(today.right)
+      expect(phone.top).to.be.lessThan(today.bottom)
+    })
   })
 })

@@ -14,9 +14,10 @@ Then open http://localhost:5173/prototypes/nudge-gallery/. It uses the real medi
 
 ## The options
 
-- **A. Gallery wall**: framed, matted shots in a salon hang, with museum placards.
-- **B. Scattered prints**: tilted, overlapping prints; hover straightens one. *Chosen (James's
-  call, "for now"), and built as the `PrintTable` molecule.*
+- **A. Gallery wall**: framed, matted shots in a salon hang, with museum placards. *Chosen, and
+  built as the `GalleryWall` molecule (in 1.2.1; 1.2.0 shipped B by mistake).*
+- **B. Scattered prints**: tilted, overlapping prints; hover straightens one. Built for 1.2.0 as
+  `PrintTable`, then replaced.
 - **C. Device stage**: one layered scene of windows and a phone over a glow of the focus painting.
 - **D. Tilted plane**: every screen on a 3D plane that lays flat on hover.
 

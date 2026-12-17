@@ -73,10 +73,10 @@ export const nudgeStats = [
 ] as const
 
 // Nudge's screenshots and clip, in public/projects/nudge/, laid out as
-// prints on a table (where each lies is the Projects organism's call).
+// pieces on a gallery wall (where each hangs is the Projects organism's call).
 // Dark-mode shots: Nudge's own accent is the site's violet, so light ones
 // blur into the field. Sizes are the files' own, so the page reserves their
-// space. Captions are written on each print.
+// space. Each caption and its details make the placard under the piece.
 export const nudgeMedia = {
   shots: [
     {
@@ -85,8 +85,9 @@ export const nudgeMedia = {
       width: 1600,
       height: 835,
       alt: "Nudge's Today page in dark mode: a card for Song 3 with a Start button and a 10 minute timer, beside Work, Personal and Music sections whose cards each have a red-to-green progress bar.",
-      // Placeholder.
+      // Placeholder: the placard under it, its title and lines.
       caption: 'Today',
+      details: ['Nudge, 2026 · Electron, SQLite', 'One card up next, a 10 minute start'],
     },
     {
       id: 'project',
@@ -94,8 +95,9 @@ export const nudgeMedia = {
       width: 1345,
       height: 981,
       alt: 'A project page for Release a 4-song EP: 32% done, the next card with a Start button, its cards with progress bars, and a 12-week momentum grid.',
-      // Placeholder.
+      // Placeholder: the placard under it, its title and lines.
       caption: 'A page per project',
+      details: ['Momentum, 12 weeks'],
     },
     {
       id: 'focus',
@@ -103,8 +105,9 @@ export const nudgeMedia = {
       width: 1280,
       height: 800,
       alt: 'The focus screen: a painting sharpening from the centre out above a countdown.',
-      // Placeholder.
+      // Placeholder: the placard under it, its title and lines.
       caption: 'Focus screen',
+      details: ['A painting sharpens, centre out'],
     },
     {
       id: 'phone',
@@ -112,8 +115,9 @@ export const nudgeMedia = {
       width: 800,
       height: 1276,
       alt: "Nudge on a phone: the Up next card with Start and Not now, today's routines, and section filters.",
-      // Placeholder.
+      // Placeholder: the placard under it, its title and lines.
       caption: 'On my phone',
+      details: ['A PWA, synced through a relay', 'Encrypted before it leaves'],
     },
   ],
   clip: {
@@ -123,7 +127,8 @@ export const nudgeMedia = {
     width: 828,
     height: 408,
     label: "Dragging a card's progress bar from red toward green.",
-    // Placeholder.
+    // Placeholder: the placard under it, its title and lines.
     caption: 'Drag it green',
+    details: ['On a loop, red toward green'],
   },
 } as const
