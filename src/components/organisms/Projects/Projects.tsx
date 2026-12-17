@@ -2,17 +2,21 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { FaGithub } from 'react-icons/fa6'
 import ExpandToggle from '../../atoms/ExpandToggle/ExpandToggle'
+import LoopingClip from '../../atoms/LoopingClip/LoopingClip'
 import Reveal from '../../atoms/Reveal/Reveal'
 import CodePanel from '../../molecules/CodePanel/CodePanel'
 import PipelineStages from '../../molecules/PipelineStages/PipelineStages'
+import PrintTable from '../../molecules/PrintTable/PrintTable'
+import type { Print, PrintPlacement } from '../../molecules/PrintTable/PrintTable'
 import SectionHeader from '../../molecules/SectionHeader/SectionHeader'
+import StatStrip from '../../molecules/StatStrip/StatStrip'
 import { apiTestingIntro } from '../../../content/apiTesting'
 import { codeExamples } from '../../../content/codeExamples'
 import { links } from '../../../content/links'
 import { getSectionLabel } from '../../../content/navigation'
 import { pipeline, pipelineStages, tierOf } from '../../../content/pipeline'
 import type { PipelineChoice, StageId } from '../../../content/pipeline'
-import { projectsCopy } from '../../../content/projects'
+import { nudgeMedia, nudgeStats, projectsCopy } from '../../../content/projects'
 import { testCounts } from '../../../content/testCounts.generated'
 import usePrefersReducedMotion from '../../../hooks/usePrefersReducedMotion'
 import { FOLLOW_DURATION, useAccordion } from '../../../hooks/useAccordion'
@@ -22,11 +26,12 @@ import styles from './Projects.module.css'
 
 const sectionLabel = getSectionLabel('projects')
 
-// The two projects, numbered: an index beside the title jumps to either, so
-// the second is known about without scrolling to find it.
+// The projects, numbered: an index beside the title jumps to any of them,
+// so the later ones are known about without scrolling to find them.
 const projects = [
-  { number: '01', id: 'project-site', name: projectsCopy.site.headline },
-  { number: '02', id: 'project-api', name: projectsCopy.api.name },
+  { number: '01', id: 'project-nudge', name: projectsCopy.nudge.name },
+  { number: '02', id: 'project-site', name: projectsCopy.site.headline },
+  { number: '03', id: 'project-api', name: projectsCopy.api.name },
 ] as const
 
 type Project = (typeof projects)[number]
@@ -126,14 +131,71 @@ function ProjectRow({ project, open, onToggle, repo, intro, children }: ProjectR
   )
 }
 
-// The page's one violet section, holding two numbered projects. 01 is the
-// headline: this site's own testing, told through the CI pipeline it runs
-// in (three tiers, cheapest first, each gating the next), which is also the
-// way into its code. 02 is a separate suite against a third-party API, not
-// part of this site's testing, so it sits apart under its own name.
+// Where each of Nudge's prints lies on the table, wide: Today biggest, on
+// the left; the project page behind it, top right; the focus screen across
+// the middle; the phone on top at the right edge; the clip low left.
+const printPlacements: Record<string, PrintPlacement> = {
+  today: { x: 0, y: 4, width: 56, rotate: -3, layer: 3 },
+  project: { x: 44, y: 0, width: 38, rotate: 4, layer: 2 },
+  focus: { x: 34, y: 48, width: 40, rotate: -1.5, layer: 4 },
+  phone: { x: 81, y: 22, width: 19, rotate: 7, layer: 5, narrowWidth: 45 },
+  clip: { x: 3, y: 64, width: 28, rotate: 2.5, layer: 5 },
+}
+
+const { shots, clip } = nudgeMedia
+
+// In reading order: the screenshots, then the clip.
+const nudgePrints: Print[] = [
+  ...shots.map((shot) => ({
+    id: shot.id,
+    caption: shot.caption,
+    placement: printPlacements[shot.id],
+    media: <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" />,
+  })),
+  {
+    id: clip.id,
+    caption: clip.caption,
+    placement: printPlacements[clip.id],
+    media: <LoopingClip src={clip.src} poster={clip.poster} label={clip.label} width={clip.width} height={clip.height} />,
+  },
+]
+
+// Nudge opened: its screens as prints scattered on a table, across the
+// row, then the story beside how it's tested.
+function NudgeDetails() {
+  return (
+    <div className={styles.nudgeInner}>
+      <PrintTable prints={nudgePrints} label="Screens from Nudge" />
+
+      <div className={styles.nudgeText}>
+        <div className={styles.nudgeStory}>
+          <p>{projectsCopy.nudge.story}</p>
+          <p className={styles.nudgeAside}>{projectsCopy.nudge.builtWith}</p>
+        </div>
+
+        <div className={styles.nudgeTesting}>
+          <h4 className={styles.subheading}>{projectsCopy.nudge.testingHeading}</h4>
+          <p>{projectsCopy.nudge.testing}</p>
+          <StatStrip stats={nudgeStats} label={`${projectsCopy.nudge.testingHeading}: in numbers`} />
+          <a className={styles.repoLink} href={links.nudgeHealth} target="_blank" rel="noopener noreferrer">
+            {projectsCopy.nudge.healthLink}
+          </a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// The page's one violet section, holding three numbered projects. 01 is
+// Nudge, a desktop app of James's, and starts open. 02 is this site's own
+// testing, told through the CI pipeline it runs in (three tiers, cheapest
+// first, each gating the next), which is also the way into its code. 03 is
+// a separate suite against a third-party API, not part of this site's
+// testing, so it sits apart under its own name.
 function Projects() {
   const [choice, setChoice] = useState<PipelineChoice>('e2e')
-  const { openId, setOpenId, toggle, scopeRef } = useAccordion<HTMLElement>('project-site')
+  // One project open at a time; Nudge, 01, starts open.
+  const { openId, setOpenId, toggle, scopeRef } = useAccordion<HTMLElement>('project-nudge')
   const stopJump = useRef<() => void>(undefined)
   const prefersReducedMotion = usePrefersReducedMotion()
   const panel = panelFor(choice)
@@ -168,7 +230,7 @@ function Projects() {
     onToggle: () => toggle(project.id),
   })
 
-  const [site, api] = projects
+  const [nudge, site, api] = projects
 
   const index = (
     <ol className={styles.index} aria-label="Projects in this section">
@@ -189,6 +251,14 @@ function Projects() {
     <section ref={scopeRef} id="projects" className={styles.projects} aria-labelledby="projects-heading" data-surface="accent">
       <div className={styles.onField}>
         <SectionHeader id="projects-heading" title={sectionLabel} count={projects.length} aside={index} />
+
+        <ProjectRow
+          {...rowProps(nudge)}
+          repo={links.nudgeRepo}
+          intro={<p className={styles.description}>{projectsCopy.nudge.intro}</p>}
+        >
+          <NudgeDetails />
+        </ProjectRow>
 
         <ProjectRow
           {...rowProps(site)}

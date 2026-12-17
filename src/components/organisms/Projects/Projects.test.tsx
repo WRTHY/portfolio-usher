@@ -5,7 +5,7 @@ import Projects from './Projects'
 import { apiTestingExamples, apiTestingIntro } from '../../../content/apiTesting'
 import { links } from '../../../content/links'
 import { pipeline, pipelineStages } from '../../../content/pipeline'
-import { projectsCopy } from '../../../content/projects'
+import { nudgeMedia, nudgeStats, projectsCopy } from '../../../content/projects'
 import { testCounts } from '../../../content/testCounts.generated'
 
 const stage = (id: string) => screen.getByTestId(`pipeline-stage-${id}`)
@@ -15,6 +15,16 @@ const count = (suite: string) => testCounts.suites.find((item) => item.id === su
 const toggleOf = (id: string) => within(screen.getByTestId(id)).getByRole('button', { name: /^Open:/ })
 const indexLink = (name: RegExp) =>
   within(screen.getByRole('list', { name: 'Projects in this section' })).getByRole('link', { name })
+const nudge = () => within(screen.getByTestId('project-nudge'))
+
+// Nudge starts open; this site's project starts closed, so its tests open
+// it first, the way a visitor would.
+const renderWithSiteOpen = async () => {
+  const user = userEvent.setup()
+  render(<Projects />)
+  await user.click(toggleOf('project-site'))
+  return user
+}
 
 describe('Projects', () => {
   // jsdom has no scrolling; the jump from the index scrolls.
@@ -23,36 +33,45 @@ describe('Projects', () => {
     vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
   })
 
-  it('is the region named by its heading, with a count saying it holds two projects', () => {
+  it('is the region named by its heading, with a count saying it holds three projects', () => {
     render(<Projects />)
     expect(screen.getByRole('region', { name: 'Projects' })).toHaveAttribute('id', 'projects')
-    expect(screen.getByTestId('section-count')).toHaveTextContent('(2)')
+    expect(screen.getByTestId('section-count')).toHaveTextContent('(3)')
+    expect(screen.getByTestId('project-nudge')).toBeInTheDocument()
     expect(screen.getByTestId('project-site')).toBeInTheDocument()
     expect(screen.getByTestId('project-api')).toBeInTheDocument()
   })
 
-  it('numbers the two projects, and indexes them beside the title', () => {
+  it('numbers the three projects, Nudge first, and indexes them beside the title', () => {
     render(<Projects />)
     const index = screen.getByRole('list', { name: 'Projects in this section' })
     const links = within(index).getAllByRole('link')
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['#project-site', '#project-api'])
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['#project-nudge', '#project-site', '#project-api'])
     expect(links.map((link) => link.textContent)).toEqual([
-      `01${projectsCopy.site.headline}`,
-      `02${projectsCopy.api.name}`,
+      `01${projectsCopy.nudge.name}`,
+      `02${projectsCopy.site.headline}`,
+      `03${projectsCopy.api.name}`,
     ])
-    expect(screen.getByRole('heading', { level: 3, name: `01${projectsCopy.site.headline}` })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 3, name: `02${projectsCopy.api.name}` })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: `01${projectsCopy.nudge.name}` })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: `02${projectsCopy.site.headline}` })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: `03${projectsCopy.api.name}` })).toBeInTheDocument()
+  })
+
+  it('starts with only Nudge open', () => {
+    render(<Projects />)
+    expect(toggleOf('project-nudge')).toHaveAttribute('aria-expanded', 'true')
+    expect(toggleOf('project-site')).toHaveAttribute('aria-expanded', 'false')
+    expect(toggleOf('project-api')).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('jumping from the index opens only that project, and moves focus to it', async () => {
     const user = userEvent.setup()
     render(<Projects />)
-    expect(toggleOf('project-site')).toHaveAttribute('aria-expanded', 'true')
-    expect(toggleOf('project-api')).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(indexLink(/API/))
 
     expect(toggleOf('project-api')).toHaveAttribute('aria-expanded', 'true')
+    expect(toggleOf('project-nudge')).toHaveAttribute('aria-expanded', 'false')
     expect(toggleOf('project-site')).toHaveAttribute('aria-expanded', 'false')
     expect(toggleOf('project-api')).toHaveFocus()
 
@@ -60,11 +79,17 @@ describe('Projects', () => {
 
     expect(toggleOf('project-site')).toHaveAttribute('aria-expanded', 'true')
     expect(toggleOf('project-api')).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(indexLink(/Nudge/))
+
+    expect(toggleOf('project-nudge')).toHaveAttribute('aria-expanded', 'true')
+    expect(toggleOf('project-site')).toHaveAttribute('aria-expanded', 'false')
+    expect(toggleOf('project-nudge')).toHaveFocus()
   })
 
   it("this site's project folds away from its \"+\", and back", async () => {
-    const user = userEvent.setup()
-    render(<Projects />)
+    const user = await renderWithSiteOpen()
+    expect(screen.getByRole('radiogroup', { name: 'Test stage' })).toBeVisible()
 
     await user.click(toggleOf('project-site'))
     expect(toggleOf('project-site')).toHaveAttribute('aria-expanded', 'false')
@@ -75,8 +100,8 @@ describe('Projects', () => {
     expect(screen.getByRole('radiogroup', { name: 'Test stage' })).toBeVisible()
   })
 
-  it("leads with this site's testing, its repo link beside the name", () => {
-    render(<Projects />)
+  it("names this site's testing, its repo link beside the name", async () => {
+    await renderWithSiteOpen()
     const heading = site().getByRole('heading', { level: 3 })
     const repo = site().getByRole('link', { name: `${projectsCopy.repoLink}: ${projectsCopy.site.headline}` })
     expect(repo).toHaveTextContent(projectsCopy.repoLink)
@@ -85,8 +110,8 @@ describe('Projects', () => {
     expect(site().getByText(projectsCopy.site.description)).toBeVisible()
   })
 
-  it('draws the CI as the pipeline file, then its tiers in the order they run, each a way into its code', () => {
-    render(<Projects />)
+  it('draws the CI as the pipeline file, then its tiers in the order they run, each a way into its code', async () => {
+    await renderWithSiteOpen()
     const stages = screen.getByRole('radiogroup', { name: 'Test stage' })
 
     pipeline.tiers.forEach((tier) => {
@@ -101,16 +126,16 @@ describe('Projects', () => {
     ])
   })
 
-  it("shows each stage's test count, from the generated counts", () => {
-    render(<Projects />)
+  it("shows each stage's test count, from the generated counts", async () => {
+    await renderWithSiteOpen()
     expect(stage('unit')).toHaveTextContent(`${count('vitest')} tests`)
     expect(stage('component')).toHaveTextContent(`${count('cypress-component')} tests`)
     expect(stage('e2e')).toHaveTextContent(`${count('playwright') + count('cypress-e2e')} tests`)
     expect(stage('static')).not.toHaveTextContent('tests')
   })
 
-  it('opens on the end-to-end stage, in Playwright, and names the workflow that runs it', () => {
-    render(<Projects />)
+  it('opens on the end-to-end stage, in Playwright, and names the workflow that runs it', async () => {
+    await renderWithSiteOpen()
     expect(stage('e2e')).toHaveAttribute('data-state', 'checked')
     expect(site().getByRole('radio', { name: 'Playwright' })).toHaveAttribute('data-state', 'checked')
     expect(site().getByTestId('active-file-path')).toHaveTextContent('e2e/playwright/case-studies.spec.ts')
@@ -120,8 +145,7 @@ describe('Projects', () => {
   })
 
   it('the first node opens the pipeline file itself', async () => {
-    const user = userEvent.setup()
-    render(<Projects />)
+    const user = await renderWithSiteOpen()
 
     await user.click(stage('pipeline'))
 
@@ -132,8 +156,7 @@ describe('Projects', () => {
   })
 
   it('the static checks open the lint rules, then the workflow that runs them', async () => {
-    const user = userEvent.setup()
-    render(<Projects />)
+    const user = await renderWithSiteOpen()
 
     await user.click(stage('static'))
 
@@ -144,8 +167,7 @@ describe('Projects', () => {
   })
 
   it('switching framework resets to that framework’s first file', async () => {
-    const user = userEvent.setup()
-    render(<Projects />)
+    const user = await renderWithSiteOpen()
 
     await user.click(site().getByRole('tab', { name: /playwright\.config\.ts/ }))
     await user.click(site().getByRole('radio', { name: 'Cypress' }))
@@ -154,8 +176,7 @@ describe('Projects', () => {
   })
 
   it('choosing a stage shows its code, with no framework switch where there is one framework', async () => {
-    const user = userEvent.setup()
-    render(<Projects />)
+    const user = await renderWithSiteOpen()
 
     await user.click(stage('unit'))
     expect(site().getByRole('tab', { name: /CopyButton\.test\.tsx/ })).toBeInTheDocument()
@@ -172,7 +193,7 @@ describe('Projects', () => {
     render(<Projects />)
     const api = screen.getByTestId('project-api')
 
-    expect(within(api).getByRole('heading', { level: 3, name: `02${projectsCopy.api.name}` })).toBeVisible()
+    expect(within(api).getByRole('heading', { level: 3, name: `03${projectsCopy.api.name}` })).toBeVisible()
     expect(within(api).getByText(projectsCopy.api.summary)).toBeVisible()
     const toggle = within(api).getByRole('button', { name: `Open: ${projectsCopy.api.name}` })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -202,7 +223,10 @@ describe('Projects', () => {
     render(<Projects />)
     const siteToggle = toggleOf('project-site')
     const apiToggle = within(screen.getByTestId('project-api')).getByRole('button', { name: /^Open:/ })
+
+    await user.click(siteToggle)
     expect(siteToggle).toHaveAttribute('aria-expanded', 'true')
+    expect(toggleOf('project-nudge')).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(apiToggle)
     expect(apiToggle).toHaveAttribute('aria-expanded', 'true')
@@ -220,5 +244,72 @@ describe('Projects', () => {
 
     await user.click(within(api).getByText(projectsCopy.api.summary))
     expect(within(api).getByRole('button', { name: `Open: ${projectsCopy.api.name}` })).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('opens on Nudge: its intro, story, and repo link beside its name', () => {
+    render(<Projects />)
+    expect(nudge().getByText(projectsCopy.nudge.intro)).toBeVisible()
+    expect(nudge().getByText(projectsCopy.nudge.story)).toBeVisible()
+    expect(nudge().getByRole('link', { name: `${projectsCopy.repoLink}: ${projectsCopy.nudge.name}` })).toHaveAttribute(
+      'href',
+      links.nudgeRepo,
+    )
+  })
+
+  it("shows how Nudge is tested, its figures paired with their labels, and links its dashboard", () => {
+    render(<Projects />)
+    expect(nudge().getByRole('heading', { level: 4, name: projectsCopy.nudge.testingHeading })).toBeVisible()
+    const strip = nudge().getByLabelText(/in numbers/)
+    expect(within(strip).getAllByRole('definition').map((value) => value.textContent)).toEqual(nudgeStats.map((stat) => stat.value))
+    expect(within(strip).getAllByRole('term').map((label) => label.textContent)).toEqual(nudgeStats.map((stat) => stat.label))
+
+    const dashboard = nudge().getByRole('link', { name: projectsCopy.nudge.healthLink })
+    expect(dashboard).toHaveAttribute('href', links.nudgeHealth)
+    expect(dashboard).toHaveAttribute('target', '_blank')
+  })
+
+  it("lays Nudge's screens out as captioned prints, each image named by what it shows", () => {
+    render(<Projects />)
+    const prints = nudge().getByRole('group', { name: 'Screens from Nudge' })
+
+    // In reading order: the four screenshots, then the clip.
+    expect(within(prints).getAllByRole('figure').map((print) => print.dataset.testid)).toEqual([
+      ...nudgeMedia.shots.map((shot) => `print-${shot.id}`),
+      'print-clip',
+    ])
+    nudgeMedia.shots.forEach((shot) => {
+      const print = within(prints).getByTestId(`print-${shot.id}`)
+      const img = within(print).getByRole('img', { name: shot.alt })
+      expect(img).toHaveAttribute('src', shot.src)
+      // Their own size, so the page holds their space before they load.
+      expect(img).toHaveAttribute('width', String(shot.width))
+      expect(img).toHaveAttribute('height', String(shot.height))
+      // Captioned on the print itself (jsdom doesn't name figures from
+      // their captions, so check the pairing).
+      expect(within(print).getByText(shot.caption).tagName).toBe('FIGCAPTION')
+    })
+    expect(within(prints).getByTestId('print-clip')).toHaveTextContent(nudgeMedia.clip.caption)
+  })
+
+  it('each print is a tab stop, so its covered part can be brought into view from the keyboard', async () => {
+    const user = userEvent.setup()
+    render(<Projects />)
+
+    nudge().getByRole('link', { name: new RegExp(projectsCopy.repoLink) }).focus()
+    // The "+" comes next, then the first print.
+    await user.tab()
+    await user.tab()
+    expect(nudge().getByTestId('print-today')).toHaveFocus()
+  })
+
+  it('a click inside Nudge\'s opened region leaves it open; a click on its intro folds it', async () => {
+    const user = userEvent.setup()
+    render(<Projects />)
+
+    await user.click(nudge().getByRole('img', { name: nudgeMedia.shots[0].alt }))
+    expect(toggleOf('project-nudge')).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(nudge().getByText(projectsCopy.nudge.intro))
+    expect(toggleOf('project-nudge')).toHaveAttribute('aria-expanded', 'false')
   })
 })

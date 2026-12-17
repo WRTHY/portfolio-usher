@@ -9,6 +9,7 @@ describe('projects', () => {
 
   it("the pipeline draws the site's CI in tiers, and each stage opens its code", () => {
     const { projects } = portfolioPage
+    projects.openSite()
 
     projects.stage('e2e').should('have.attr', 'data-state', 'checked')
     projects.activeFileNote.should('have.text', 'Tier 3 of 3 · e2e-tests.yml, called by ci.yml')
@@ -48,15 +49,24 @@ describe('projects', () => {
     projects.siteToggle.should('have.attr', 'aria-expanded', 'false')
     projects.apiProject.should(landedAtTop)
 
+    projects.nudgeToggle.should('have.attr', 'aria-expanded', 'false')
+
     projects.indexLink(/tests itself/).click()
 
     projects.siteToggle.should('have.attr', 'aria-expanded', 'true')
     projects.apiToggle.should('have.attr', 'aria-expanded', 'false')
     projects.siteProject.should(landedAtTop)
+
+    projects.indexLink(/Nudge/).click()
+
+    projects.nudgeToggle.should('have.attr', 'aria-expanded', 'true')
+    projects.siteToggle.should('have.attr', 'aria-expanded', 'false')
+    projects.nudgeProject.should(landedAtTop)
   })
 
   it('switching framework changes the file tabs and visible code', () => {
     const { projects } = portfolioPage
+    projects.openSite()
 
     projects.fileTab('case-studies.spec.ts').should('be.visible')
     projects.activeCodePanel.should('include.text', "from './fixtures'")
@@ -69,6 +79,7 @@ describe('projects', () => {
 
   it('switching file tabs changes the visible code and file path', () => {
     const { projects } = portfolioPage
+    projects.openSite()
 
     projects.activeFilePath.should('have.text', 'e2e/playwright/case-studies.spec.ts')
 
@@ -92,5 +103,39 @@ describe('projects', () => {
     projects.apiToolOption('postman').click()
 
     projects.apiActiveCodePanel.should('include.text', 'pm.test')
+  })
+
+  it('Nudge leads, open, with only it open, and links its own repo', () => {
+    const { projects } = portfolioPage
+
+    projects.nudgeToggle.should('have.attr', 'aria-expanded', 'true')
+    projects.siteToggle.should('have.attr', 'aria-expanded', 'false')
+    projects.apiToggle.should('have.attr', 'aria-expanded', 'false')
+    projects.nudgeRepoLink.should('have.attr', 'href', 'https://github.com/WRTHY/Nudge-App')
+  })
+
+  it('every Nudge screenshot says what it shows', () => {
+    portfolioPage.projects.nudgeProject
+      .findAllByRole('img')
+      .should('have.length', 4)
+      .each(($img) => expect($img.attr('alt')).to.have.length.greaterThan(20))
+  })
+
+  // Cypress has no native hover, so this is the keyboard's way in: focusing
+  // a print (Tab, or a tap) straightens it, as hovering does.
+  it('a focused print straightens and comes to the top', () => {
+    const tilt = ($print: JQuery) => {
+      const { a, b } = new DOMMatrix(getComputedStyle($print[0]).transform)
+      return Math.round((Math.atan2(b, a) * 180) / Math.PI * 10) / 10
+    }
+
+    portfolioPage.projects.print('project').scrollIntoView().should(($print) => expect(tilt($print)).to.equal(4))
+
+    portfolioPage.projects.print('project').focus()
+
+    portfolioPage.projects
+      .print('project')
+      .should(($print) => expect(tilt($print)).to.equal(0))
+      .and('have.css', 'z-index', '10')
   })
 })
