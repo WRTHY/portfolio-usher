@@ -1,13 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
-import { FaGithub } from 'react-icons/fa6'
+import { FaFlask, FaGithub } from 'react-icons/fa6'
 import ExpandToggle from '../../atoms/ExpandToggle/ExpandToggle'
-import LoopingClip from '../../atoms/LoopingClip/LoopingClip'
 import Reveal from '../../atoms/Reveal/Reveal'
 import CodePanel from '../../molecules/CodePanel/CodePanel'
 import PipelineStages from '../../molecules/PipelineStages/PipelineStages'
-import GalleryWall from '../../molecules/GalleryWall/GalleryWall'
-import type { Piece, WallPlacement } from '../../molecules/GalleryWall/GalleryWall'
+import DeviceStage from '../../molecules/DeviceStage/DeviceStage'
 import SectionHeader from '../../molecules/SectionHeader/SectionHeader'
 import StatStrip from '../../molecules/StatStrip/StatStrip'
 import { apiTestingIntro } from '../../../content/apiTesting'
@@ -20,6 +18,7 @@ import { nudgeMedia, nudgeStats, projectsCopy } from '../../../content/projects'
 import { testCounts } from '../../../content/testCounts.generated'
 import usePrefersReducedMotion from '../../../hooks/usePrefersReducedMotion'
 import { FOLLOW_DURATION, useAccordion } from '../../../hooks/useAccordion'
+import { cx } from '../../../utils/classNames'
 import { isRowToggleClick } from '../../../utils/rowToggle'
 import { scrollToTopFollowing } from '../../../utils/scrollToTopFollowing'
 import styles from './Projects.module.css'
@@ -87,17 +86,29 @@ type ProjectRowProps = {
 
 // One project: its number, name and intro, then everything else in a region
 // that opens in place, like the ledgers above. A click anywhere on the intro
-// opens or closes it too.
+// opens or closes it too. Like their rows, it lifts while a mouse or pen is
+// over it (not a touch, which would leave it up) or its "+" has keyboard
+// focus.
 function ProjectRow({ project, open, onToggle, repo, intro, children }: ProjectRowProps) {
   const regionId = useId()
   const regionRef = useRef<HTMLDivElement>(null)
+  const [highlighted, setHighlighted] = useState(false)
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {
     if (isRowToggleClick(event.target, [regionRef.current])) onToggle()
   }
 
   return (
-    <article id={project.id} className={styles.project} data-testid={project.id} data-accordion-row={project.id} onClick={handleClick}>
+    <article
+      id={project.id}
+      className={cx(styles.project, highlighted && styles.highlighted)}
+      data-testid={project.id}
+      data-accordion-row={project.id}
+      data-highlighted={highlighted || undefined}
+      onClick={handleClick}
+      onPointerEnter={(event) => event.pointerType !== 'touch' && setHighlighted(true)}
+      onPointerLeave={() => setHighlighted(false)}
+    >
       <div className={styles.head}>
         <div className={styles.titleLine}>
           <h3 className={styles.projectName}>
@@ -123,6 +134,8 @@ function ProjectRow({ project, open, onToggle, repo, intro, children }: ProjectR
         onToggle={onToggle}
         controls={regionId}
         label={`Open: ${project.name}`}
+        onFocus={(event) => event.currentTarget.matches(':focus-visible') && setHighlighted(true)}
+        onBlur={() => setHighlighted(false)}
       />
       <Reveal id={regionId} ref={regionRef} open={open} className={styles.body}>
         {children}
@@ -131,59 +144,37 @@ function ProjectRow({ project, open, onToggle, repo, intro, children }: ProjectR
   )
 }
 
-// Where each of Nudge's pieces hangs, wide, on the wall's 12 columns: Today
-// biggest, top left; the phone beside it, hanging lower, down two rows;
-// the project page and the focus screen under Today, the focus screen a
-// little lower; the clip below, off centre.
-const wallPlacements: Record<string, WallPlacement> = {
-  today: { column: '1 / 9' },
-  phone: { column: '9 / 13', row: '1 / 3', drop: 3, narrowWidth: 60 },
-  project: { column: '1 / 5' },
-  focus: { column: '5 / 9', drop: 2 },
-  clip: { column: '3 / 8' },
-}
-
-const { shots, clip } = nudgeMedia
-
-// In reading order: the screenshots, then the clip.
-const nudgePieces: Piece[] = [
-  ...shots.map((shot) => ({
-    id: shot.id,
-    title: shot.caption,
-    details: shot.details,
-    placement: wallPlacements[shot.id],
-    media: <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" />,
-  })),
-  {
-    id: clip.id,
-    title: clip.caption,
-    details: clip.details,
-    placement: wallPlacements[clip.id],
-    media: <LoopingClip src={clip.src} poster={clip.poster} label={clip.label} width={clip.width} height={clip.height} />,
-  },
-]
-
-// Nudge opened: its screens hung on a gallery wall, across the row, then
-// the story beside how it's tested.
+// Nudge opened: its screens set as one scene, across the row, then how
+// it's tested, across the row under them.
 function NudgeDetails() {
   return (
     <div className={styles.nudgeInner}>
-      <GalleryWall pieces={nudgePieces} label="Screens from Nudge" />
+      <DeviceStage
+        front={nudgeMedia.today}
+        back={nudgeMedia.project}
+        phone={nudgeMedia.phone}
+        glow={nudgeMedia.glow}
+        label="Screens from Nudge"
+      />
 
-      <div className={styles.nudgeText}>
-        <div className={styles.nudgeStory}>
-          <p>{projectsCopy.nudge.story}</p>
-          <p className={styles.nudgeAside}>{projectsCopy.nudge.builtWith}</p>
-        </div>
-
-        <div className={styles.nudgeTesting}>
+      <div className={styles.nudgeTesting}>
+        {/* The dashboard beside the heading, as each repo is beside its
+            project's name. */}
+        <div className={styles.titleLine}>
           <h4 className={styles.subheading}>{projectsCopy.nudge.testingHeading}</h4>
-          <p>{projectsCopy.nudge.testing}</p>
-          <StatStrip stats={nudgeStats} label={`${projectsCopy.nudge.testingHeading}: in numbers`} />
           <a className={styles.repoLink} href={links.nudgeHealth} target="_blank" rel="noopener noreferrer">
+            <FaFlask aria-hidden="true" />
             {projectsCopy.nudge.healthLink}
           </a>
         </div>
+        <p>{projectsCopy.nudge.testing}</p>
+        <StatStrip
+          className={styles.nudgeStats}
+          stats={nudgeStats}
+          label={`${projectsCopy.nudge.testingHeading}: in numbers`}
+          href={links.nudgeHealth}
+          hrefLabel={projectsCopy.nudge.healthLink}
+        />
       </div>
     </div>
   )

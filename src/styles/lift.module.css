@@ -2,7 +2,9 @@
    and the one under the pointer (or with keyboard focus on its "+") rises
    2px onto a card a step lighter than the page. Composed into the Experience
    and Case Studies rows; the state class is set from pointer events rather
-   than :hover, so a tap on a touch screen doesn't leave a row in the air. */
+   than :hover, so a tap on a touch screen doesn't leave a row in the air.
+   On another background, set --lift-surface and --lift-shadow for a card
+   and shadow that suit it (the Projects section's violet does). */
 .liftable {
   position: relative;
   isolation: isolate;
@@ -18,12 +20,12 @@
     inset: 0 -1rem;
     z-index: -1;
     border-radius: var(--radius-lg);
-    background: var(--surface);
+    background: var(--lift-surface, var(--surface));
     box-shadow:
       /* A hairline rim, only in dark mode, where a shadow alone barely reads. */
       inset 0 0 0 1px light-dark(transparent, var(--border)),
-      0 1px 2px var(--shadow-color),
-      0 18px 32px -18px var(--shadow-color);
+      0 1px 2px var(--lift-shadow, var(--shadow-color)),
+      0 18px 32px -18px var(--lift-shadow, var(--shadow-color));
     opacity: 0;
     transition: opacity 420ms var(--ease-out);
   }

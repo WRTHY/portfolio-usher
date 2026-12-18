@@ -117,27 +117,29 @@ describe('projects', () => {
   it('every Nudge screenshot says what it shows', () => {
     portfolioPage.projects.nudgeProject
       .findAllByRole('img')
-      .should('have.length', 4)
+      .should('have.length', 3)
       .each(($img) => expect($img.attr('alt')).to.have.length.greaterThan(20))
   })
 
-  it('the pieces hang apart, none covering another, the phone beside Today', () => {
-    const ids = ['today', 'project', 'focus', 'phone', 'clip'] as const
-    portfolioPage.projects.piece('clip').scrollIntoView()
+  it('the screens layer back to front: the project window, then Today, the phone over the project window', () => {
+    // Which screen is on top at the middle of where two overlap, or null.
+    const onTopWhere = ($root: JQuery, lower: string, upper: string) => {
+      const [a, b] = [lower, upper].map((id) => $root[0].querySelector(`[data-testid="screen-${id}"]`)!.getBoundingClientRect())
+      const left = Math.max(a.left, b.left)
+      const right = Math.min(a.right, b.right)
+      const top = Math.max(a.top, b.top)
+      const bottom = Math.min(a.bottom, b.bottom)
+      if (left >= right || top >= bottom) return null
+      const hit = $root[0].ownerDocument.elementFromPoint((left + right) / 2, (top + bottom) / 2)
+      return hit?.closest<HTMLElement>('[data-testid^="screen-"]')?.dataset.testid ?? null
+    }
 
-    portfolioPage.projects.nudgeProject.findAllByRole('figure').should(($pieces) => {
-      expect($pieces.toArray().map((piece) => piece.dataset.testid)).to.deep.equal(ids.map((id) => `piece-${id}`))
-      const boxes = $pieces.toArray().map((piece) => piece.getBoundingClientRect())
-      boxes.forEach((box, i) =>
-        boxes.slice(i + 1).forEach((other, j) => {
-          const apart = box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top
-          expect(apart, `${ids[i]} and ${ids[i + 1 + j]} apart`).to.equal(true)
-        }),
-      )
-      // Wide, the phone hangs beside Today, in its row, not dropped below it.
-      const [today, , , phone] = boxes
-      expect(phone.left).to.be.greaterThan(today.right)
-      expect(phone.top).to.be.lessThan(today.bottom)
+    portfolioPage.projects.screen('today').scrollIntoView({ offset: { top: -150, left: 0 } })
+    portfolioPage.projects.nudgeProject.should(($root) => {
+      expect(onTopWhere($root, 'project', 'today')).to.equal('screen-today')
+      expect(onTopWhere($root, 'project', 'phone')).to.equal('screen-phone')
+      // The phone stands clear of the Today window, covering none of it.
+      expect(onTopWhere($root, 'today', 'phone')).to.equal(null)
     })
   })
 })

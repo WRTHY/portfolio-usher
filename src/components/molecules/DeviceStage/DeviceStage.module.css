@@ -1,0 +1,125 @@
+/* Its own container, so the stage can switch between stacked and composed
+   by its own width, wherever it's placed. */
+.surface {
+  container-type: inline-size;
+}
+
+/* Narrow: the screens stacked, the phone centred under the windows. */
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* The glow: a soft wash of colour behind the screens. The image comes
+   already blurred, a few pixels across with a feathered edge, and is only
+   stretched here. A live filter: blur() this big repaints on every frame
+   of a scroll, and on slower machines stalls it for seconds. */
+.glow {
+  position: absolute;
+  inset: 0 -6% -18% 28%;
+  z-index: -1;
+  background: var(--glow) center / 100% 100% no-repeat;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.window {
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0e0f13;
+  box-shadow:
+    0 40px 80px -24px rgb(10 0 30 / 0.75),
+    0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+/* A plain title bar, in Nudge's dark: three dots and the window's title. */
+.titleBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  background: #1c1e26;
+  color: #9ca3af;
+  font: 500 0.7rem / 1 var(--sans);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.titleBar i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3a3d4a;
+}
+
+.titleBar span {
+  margin-left: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phone {
+  justify-self: center;
+  width: 55%;
+  padding: 8px;
+  border-radius: 30px;
+  background: #0b0b0f;
+  box-shadow:
+    0 40px 70px -20px rgb(10 0 30 / 0.8),
+    0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.window img,
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.phone img {
+  border-radius: 23px;
+}
+
+/* Wide: composed. The stage keeps its shape so the scene scales as one;
+   each screen sits where it does in percent of it. Back to front: the
+   project window, the Today window, the phone. */
+@container (min-width: 760px) {
+  .stage {
+    display: block;
+    aspect-ratio: 2 / 1;
+    /* Room for the phone's shadow before whatever follows. */
+    margin-bottom: 2rem;
+  }
+
+  .window,
+  .phone {
+    position: absolute;
+  }
+
+  .back {
+    top: 0;
+    right: 0;
+    width: 52%;
+    z-index: 1;
+    transform: scale(0.96);
+    opacity: 0.92;
+  }
+
+  .front {
+    top: 16%;
+    left: 0;
+    width: 72%;
+    z-index: 2;
+  }
+
+  .phone {
+    right: 4%;
+    bottom: 0;
+    width: 19%;
+    z-index: 3;
+  }
+}

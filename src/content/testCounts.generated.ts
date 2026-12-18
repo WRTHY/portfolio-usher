@@ -15,7 +15,7 @@ export const testCounts = {
     {
       "id": "playwright",
       "label": "Playwright E2E",
-      "count": 54
+      "count": 52
     },
     {
       "id": "cypress-e2e",

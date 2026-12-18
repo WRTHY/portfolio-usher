@@ -1,20 +1,75 @@
-/* No boxes: a hairline above, like the rows' dividers, then a 2×2 grid. */
+/* Its own container, so the cards go from two to a row to four by the
+   strip's own width, wherever it's placed. */
+.surface {
+  container-type: inline-size;
+}
+
+/* Cards, not a hairline above: a line there reads as one more of the
+   dividers between rows. */
 .strip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 1.5rem;
+  gap: 0.5rem;
   margin: 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
 }
 
-/* The value reads first, above its label, though the label comes first in
-   the markup (a <dt> before its <dd>). */
+@container (min-width: 600px) {
+  .strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Drawn like the pipeline's stage cards in 02: a fine outline in --border,
+   the large radius. The value reads first, above its label, though the
+   label comes first in the markup (a <dt> before its <dd>). */
 .stat {
+  position: relative;
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
   gap: 0.25rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* Linked, it answers the pointer as the stage cards do: the outline
+   brightens to the names' colour. */
+.linked {
+  transition: border-color 200ms var(--ease-out);
+
+  &:hover {
+    border-color: var(--text-h);
+  }
+
+  /* Focus rings the card, not just its figure. */
+  &:has(.link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+/* The value's link, stretched over its whole card. */
+.link {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linked {
+    transition: none;
+  }
 }
 
 .value {

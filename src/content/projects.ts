@@ -32,17 +32,14 @@ export const projectsCopy = {
   nudge: {
     // Placeholder.
     name: 'Nudge, a desktop app that gets me to start',
-    // Placeholder. Shown under the name, open or closed.
-    intro: "Starting is the hardest part for me, so I built a desktop app that keeps one next thing in view, makes the first step small, and notices when a project I care about has gone quiet. It runs on my Windows PC, my Mac and my phone, and I test it like a product I'd ship.",
-    // Placeholder. Opened.
-    story: "I had music projects I cared about and kept not opening. Most to-do apps show everything at once. Nudge shows one card, picked by how long each project has been quiet, and its Start button opens the actual file and runs a short focus timer while a painting comes into focus. Everything lives in a local SQLite database with no account. My PC and Mac sync through a tiny relay on Cloudflare's free tier, encrypted before it leaves the device, and the phone version is a PWA served from the same relay.",
-    // Placeholder.
-    builtWith: 'Built with Claude Code as my pair, from first commit to v0.29 in December 2026.',
+    // James's, tidied by Claude. Shown under the name, open or closed.
+    intro: "Starting is the hardest part for me, so I built an app to give me that push in the right direction. I had music projects I cared about and kept not opening; Nudge makes opening them easy, because Start is a single button press. Everything lives in a local SQLite database with no account. My PC and Mac sync through a tiny relay on Cloudflare's free tier, encrypted before it leaves the device, and the phone version is a PWA served from the same relay.",
     // Placeholder.
     testingHeading: "How it's tested",
     // Placeholder.
     testing: 'Every pull request runs unit tests and Playwright end-to-end tests against the real Electron app on Windows. A green suite only means something if the tests can fail, so a nightly job seeds deliberate bugs with Stryker, through a runner I wrote for Playwright and Electron, and counts how many some test catches. The first run found a paste test that could never fail. A health dashboard on the repo tracks all of it over time.',
-    // Placeholder. Under the stats.
+    // Placeholder. Beside "How it's tested", and named in each stat card's
+    // link to the dashboard.
     healthLink: 'Test health dashboard',
   },
   site: {
@@ -72,63 +69,37 @@ export const nudgeStats = [
   { value: '69%', label: 'of seeded bugs caught' },
 ] as const
 
-// Nudge's screenshots and clip, in public/projects/nudge/, laid out as
-// pieces on a gallery wall (where each hangs is the Projects organism's call).
+// Nudge's screenshots, in public/projects/nudge/, set as one scene: the
+// Today window in front, the project window behind it, the phone over the
+// corner, and the focus screen's painting as a glow behind them.
 // Dark-mode shots: Nudge's own accent is the site's violet, so light ones
 // blur into the field. Sizes are the files' own, so the page reserves their
-// space. Each caption and its details make the placard under the piece.
+// space. Window titles are decorative: each alt says what its shot shows.
 export const nudgeMedia = {
-  shots: [
-    {
-      id: 'today',
-      src: '/projects/nudge/nudge-today.webp',
-      width: 1600,
-      height: 835,
-      alt: "Nudge's Today page in dark mode: a card for Song 3 with a Start button and a 10 minute timer, beside Work, Personal and Music sections whose cards each have a red-to-green progress bar.",
-      // Placeholder: the placard under it, its title and lines.
-      caption: 'Today',
-      details: ['Nudge, 2026 · Electron, SQLite', 'One card up next, a 10 minute start'],
-    },
-    {
-      id: 'project',
-      src: '/projects/nudge/nudge-project.webp',
-      width: 1345,
-      height: 981,
-      alt: 'A project page for Release a 4-song EP: 32% done, the next card with a Start button, its cards with progress bars, and a 12-week momentum grid.',
-      // Placeholder: the placard under it, its title and lines.
-      caption: 'A page per project',
-      details: ['Momentum, 12 weeks'],
-    },
-    {
-      id: 'focus',
-      src: '/projects/nudge/nudge-focus.webp',
-      width: 1280,
-      height: 800,
-      alt: 'The focus screen: a painting sharpening from the centre out above a countdown.',
-      // Placeholder: the placard under it, its title and lines.
-      caption: 'Focus screen',
-      details: ['A painting sharpens, centre out'],
-    },
-    {
-      id: 'phone',
-      src: '/projects/nudge/nudge-phone.webp',
-      width: 800,
-      height: 1276,
-      alt: "Nudge on a phone: the Up next card with Start and Not now, today's routines, and section filters.",
-      // Placeholder: the placard under it, its title and lines.
-      caption: 'On my phone',
-      details: ['A PWA, synced through a relay', 'Encrypted before it leaves'],
-    },
-  ],
-  clip: {
-    id: 'clip',
-    src: '/projects/nudge/nudge-progress-drag.mp4',
-    poster: '/projects/nudge/nudge-progress-drag-poster.webp',
-    width: 828,
-    height: 408,
-    label: "Dragging a card's progress bar from red toward green.",
-    // Placeholder: the placard under it, its title and lines.
-    caption: 'Drag it green',
-    details: ['On a loop, red toward green'],
+  today: {
+    id: 'today',
+    src: '/projects/nudge/nudge-today.webp',
+    width: 1600,
+    height: 835,
+    alt: "Nudge's Today page in dark mode: a card for Song 3 with a Start button and a 10 minute timer, beside Work, Personal and Music sections whose cards each have a red-to-green progress bar.",
+    title: 'Nudge · Today',
   },
+  project: {
+    id: 'project',
+    src: '/projects/nudge/nudge-project.webp',
+    width: 1345,
+    height: 981,
+    alt: 'A project page for Release a 4-song EP: 32% done, the next card with a Start button, its cards with progress bars, and a 12-week momentum grid.',
+    title: 'Nudge · Release a 4-song EP',
+  },
+  phone: {
+    id: 'phone',
+    src: '/projects/nudge/nudge-phone.webp',
+    width: 800,
+    height: 1276,
+    alt: "Nudge on a phone: the Up next card with Start and Not now, today's routines, and section filters.",
+  },
+  // The focus painting, shrunk, saturated and blurred ahead of time (ffmpeg),
+  // with a feathered edge: 2.5 KB, and no live blur to slow scrolling.
+  glow: '/projects/nudge/nudge-glow.webp',
 } as const
