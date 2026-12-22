@@ -15,10 +15,12 @@
 /* The glow: a soft wash of colour behind the screens. The image comes
    already blurred, a few pixels across with a feathered edge, and is only
    stretched here. A live filter: blur() this big repaints on every frame
-   of a scroll, and on slower machines stalls it for seconds. */
+   of a scroll, and on slower machines stalls it for seconds. It reaches
+   past the stage's right side by no more than the page's gutter, so it
+   never pushes the page wider than the screen. */
 .glow {
   position: absolute;
-  inset: 0 -6% -18% 28%;
+  inset: 0 max(-6%, -1 * var(--page-gutter)) -18% 28%;
   z-index: -1;
   background: var(--glow) center / 100% 100% no-repeat;
   opacity: 0.8;
