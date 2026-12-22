@@ -232,17 +232,24 @@
    fading out below that, grows from nothing to past what's on screen. The
    edge trails the bottom of the viewport, so content fades up into view
    rather than being wiped. The mask only exists while the animation runs
-   (no fill), so it never clips shadows or hover lifts once a piece is up. */
+   (no fill), so it never clips shadows or hover lifts once a piece is up.
+   While it runs, it reaches 3rem past the piece's sides (no-clip lets it
+   paint there), so a row lifted onto its card, which is wider than the row,
+   or a shadow, isn't cut off in a straight line at the edges. */
 @keyframes uncover {
   from {
     mask-image: linear-gradient(#000 calc(100% - 12rem), transparent);
     mask-repeat: no-repeat;
-    mask-size: 100% 0;
+    mask-clip: no-clip;
+    mask-position: -3rem 0;
+    mask-size: calc(100% + 6rem) 0;
   }
   to {
     mask-image: linear-gradient(#000 calc(100% - 12rem), transparent);
     mask-repeat: no-repeat;
-    mask-size: 100% calc(50vh + 12rem);
+    mask-clip: no-clip;
+    mask-position: -3rem 0;
+    mask-size: calc(100% + 6rem) calc(50vh + 12rem);
   }
 }
 

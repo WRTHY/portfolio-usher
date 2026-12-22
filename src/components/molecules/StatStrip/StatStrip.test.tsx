@@ -16,5 +16,21 @@ describe('StatStrip', () => {
     expect(within(strip).getAllByRole('definition').map((value) => value.textContent)).toEqual(['285', '69%'])
     // Each value sits with its own label, not just in the same order.
     expect(screen.getByText('285').parentElement).toHaveTextContent('unit tests')
+    // No source given: nothing to follow.
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('given a source, links each figure to it in a new tab, named by what it counts', () => {
+    render(<StatStrip stats={stats} label="Test health" href="https://example.com/health" hrefLabel="Dashboard" />)
+
+    const links = screen.getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('aria-label'))).toEqual(['285 unit tests: Dashboard', '69% of seeded bugs caught: Dashboard'])
+    for (const link of links) {
+      expect(link).toHaveAttribute('href', 'https://example.com/health')
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+    // Still a value paired with its label.
+    expect(screen.getAllByRole('definition').map((value) => value.textContent)).toEqual(['285', '69%'])
   })
 })

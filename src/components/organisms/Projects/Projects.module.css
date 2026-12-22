@@ -88,25 +88,33 @@
   color: var(--text);
 }
 
-/* Each project: a row that opens in place, like the ledgers above. Its
-   number, name and intro show while it's closed; 01 starts open. Jumped to
-   from the index, it lands clear of the sticky top bar. */
+/* Each project: a row that opens in place, like the ledgers above, and
+   like them flat on the field with no dividers, lifting onto a card under
+   the pointer (see lift.module.css). Its number, name and intro show while
+   it's closed; 01 starts open. Jumped to from the index, it lands clear of
+   the sticky top bar. */
 .project {
+  composes: liftable from '../../../styles/lift.module.css';
+  /* The card a step lighter than the violet, not the page's cream or
+     charcoal, and a shadow tinted to the violet rather than the page's
+     warm brown. */
+  --lift-surface: color-mix(in srgb, white 10%, var(--page-accent));
+  --lift-shadow: light-dark(rgb(40 0 90 / 0.4), rgb(20 0 50 / 0.45));
   display: grid;
   grid-template-columns: minmax(0, 1fr) 2.5rem;
   grid-template-areas:
     'head toggle'
     'body body';
   column-gap: 1.5rem;
+  padding-block: 1.5rem;
   scroll-margin-top: calc(var(--nav-height) + 1.5rem);
   cursor: pointer;
 }
 
-/* The second sits under a hairline. */
-.project + .project {
-  margin-top: 2.25rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border);
+/* A mouse or pen over the project, or keyboard focus on its "+", lifts it
+   off the field and fills the "+", so it reads as one target. */
+.highlighted {
+  composes: lifted from '../../../styles/lift.module.css';
 }
 
 .head {
@@ -178,18 +186,15 @@
 
 /* The shared "+" fills with --accent and draws its icon in --on-accent,
    which are the same colour on the violet field; draw the icon in the
-   violet instead, on hover and while the row's intro is hovered (the
-   opened part isn't a target, so it doesn't light the "+"). */
+   violet instead, on hover and while its project is lifted. */
 .project .toggle:hover {
   color: var(--page-accent);
 }
 
-@media (hover: hover) {
-  .project:has(> .head:hover) .toggle {
-    background: var(--on-accent);
-    border-color: var(--on-accent);
-    color: var(--page-accent);
-  }
+.highlighted .toggle {
+  background: var(--on-accent);
+  border-color: var(--on-accent);
+  color: var(--page-accent);
 }
 
 .body {
@@ -217,45 +222,28 @@
   line-height: 1.6;
 }
 
-/* 01, Nudge: its screens as prints on a table, across the row, then the
-   story and how it's tested, side by side when there's room. */
+/* 01, Nudge: its screens set as one scene, across the row, then how it's
+   tested, across the row under them. */
 .nudgeInner {
   display: grid;
   gap: 1.5rem;
   padding-top: 1.25rem;
 }
 
-.nudgeText {
-  display: grid;
-  gap: 2rem;
-  align-items: start;
-}
-
-.nudgeStory,
 .nudgeTesting {
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
   justify-items: start;
 
   p {
     margin: 0;
-    max-width: 72ch;
     line-height: 1.6;
   }
-}
 
-.nudgeTesting {
-  gap: 1rem;
-
-  > dl {
+  > p,
+  > .nudgeStats {
     justify-self: stretch;
   }
-}
-
-/* The line on how it was built: quieter than the story it follows. */
-.nudgeStory .nudgeAside {
-  font-size: 0.875rem;
-  line-height: 1.5;
 }
 
 /* Sans, not the display face: it heads a paragraph inside a project, not
@@ -264,13 +252,6 @@
   margin: 0;
   font: 500 1rem / 1.3 var(--sans);
   color: var(--text-h);
-}
-
-@container (min-width: 900px) {
-  .nudgeText {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 3rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

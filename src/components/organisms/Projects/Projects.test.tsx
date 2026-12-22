@@ -246,10 +246,22 @@ describe('Projects', () => {
     expect(within(api).getByRole('button', { name: `Open: ${projectsCopy.api.name}` })).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('opens on Nudge: its intro, story, and repo link beside its name', () => {
+  it('lifts a project while the pointer is over it', async () => {
+    const user = userEvent.setup()
+    render(<Projects />)
+    const api = screen.getByTestId('project-api')
+
+    await user.hover(within(api).getByText(projectsCopy.api.summary))
+    expect(api).toHaveAttribute('data-highlighted', 'true')
+    expect(screen.getByTestId('project-nudge')).not.toHaveAttribute('data-highlighted')
+
+    await user.unhover(within(api).getByText(projectsCopy.api.summary))
+    expect(api).not.toHaveAttribute('data-highlighted')
+  })
+
+  it('opens on Nudge: its intro and repo link beside its name', () => {
     render(<Projects />)
     expect(nudge().getByText(projectsCopy.nudge.intro)).toBeVisible()
-    expect(nudge().getByText(projectsCopy.nudge.story)).toBeVisible()
     expect(nudge().getByRole('link', { name: `${projectsCopy.repoLink}: ${projectsCopy.nudge.name}` })).toHaveAttribute(
       'href',
       links.nudgeRepo,
@@ -266,38 +278,35 @@ describe('Projects', () => {
     const dashboard = nudge().getByRole('link', { name: projectsCopy.nudge.healthLink })
     expect(dashboard).toHaveAttribute('href', links.nudgeHealth)
     expect(dashboard).toHaveAttribute('target', '_blank')
+    // Beside the heading, as the repo link is beside a project's name.
+    expect(dashboard.parentElement).toContainElement(nudge().getByRole('heading', { level: 4 }))
+
+    // Each figure is a way to the dashboard too, named by what it counts.
+    for (const { value, label } of nudgeStats) {
+      const figure = within(strip).getByRole('link', { name: `${value} ${label}: ${projectsCopy.nudge.healthLink}` })
+      expect(figure).toHaveAttribute('href', links.nudgeHealth)
+      expect(figure).toHaveAttribute('target', '_blank')
+    }
   })
 
-  it("hangs Nudge's screens on a wall, each image named by what it shows, with its placard", () => {
+  it("shows Nudge's three screens, each named by what it shows, with no captions", () => {
     render(<Projects />)
-    const wall = nudge().getByRole('group', { name: 'Screens from Nudge' })
+    const stage = nudge().getByRole('group', { name: 'Screens from Nudge' })
+    const { today, project, phone } = nudgeMedia
 
-    // In reading order: the four screenshots, then the clip.
-    expect(within(wall).getAllByRole('figure').map((piece) => piece.dataset.testid)).toEqual([
-      ...nudgeMedia.shots.map((shot) => `piece-${shot.id}`),
-      'piece-clip',
-    ])
-    ;[...nudgeMedia.shots, nudgeMedia.clip].forEach((item) => {
-      const piece = within(wall).getByTestId(`piece-${item.id}`)
-      // The placard is the figure's caption: its title, then its lines.
-      // (jsdom doesn't name figures from their captions, so check the pairing.)
-      const placard = within(piece).getByText(item.caption).closest('figcaption')
-      expect(placard).toHaveTextContent([item.caption, ...item.details].join(''))
+    // In reading order: Today, the project page, the phone.
+    expect(within(stage).getAllByRole('img').map((img) => img.getAttribute('src'))).toEqual([today.src, project.src, phone.src])
+    ;[today, project, phone].forEach((shot) => {
+      expect(within(within(stage).getByTestId(`screen-${shot.id}`)).getByRole('img')).toHaveAccessibleName(shot.alt)
     })
-    nudgeMedia.shots.forEach((shot) => {
-      const img = within(within(wall).getByTestId(`piece-${shot.id}`)).getByRole('img', { name: shot.alt })
-      expect(img).toHaveAttribute('src', shot.src)
-      // Their own size, so the page holds their space before they load.
-      expect(img).toHaveAttribute('width', String(shot.width))
-      expect(img).toHaveAttribute('height', String(shot.height))
-    })
+    expect(stage.querySelector('figcaption')).toBeNull()
   })
 
   it('a click inside Nudge\'s opened region leaves it open; a click on its intro folds it', async () => {
     const user = userEvent.setup()
     render(<Projects />)
 
-    await user.click(nudge().getByRole('img', { name: nudgeMedia.shots[0].alt }))
+    await user.click(nudge().getByRole('img', { name: nudgeMedia.today.alt }))
     expect(toggleOf('project-nudge')).toHaveAttribute('aria-expanded', 'true')
 
     await user.click(nudge().getByText(projectsCopy.nudge.intro))

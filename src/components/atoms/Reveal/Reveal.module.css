@@ -20,11 +20,16 @@
   }
 }
 
-/* Clips the content while its row is shorter than it. A block formatting
-   context, so the children's margins fold away with it too. */
+/* Clips the content while its row is shorter than it: top and bottom
+   only, so shadows and glows reaching past the sides still fade out on
+   their own instead of ending in a hard line. (clip, not hidden: hidden
+   on one axis would turn visible on the other into a scroll box.) As a
+   grid item it is its own formatting context, so the children's margins
+   fold away with it too. */
 .inner {
   min-height: 0;
-  overflow: hidden;
+  overflow-x: visible;
+  overflow-y: clip;
 }
 
 @starting-style {

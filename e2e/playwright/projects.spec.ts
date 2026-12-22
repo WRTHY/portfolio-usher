@@ -1,10 +1,20 @@
+import type { Locator } from '@playwright/test'
 import { test, expect } from './fixtures'
+import type { ScreenId } from './pages/ProjectsSection.page'
 
-type Box = { x: number; y: number; width: number; height: number }
-
-// Whether two boxes overlap, at all.
-const overlaps = (a: Box, b: Box) =>
-  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+// Which screen is on top at the middle of where two screens overlap, or null
+// if they don't overlap at all.
+const onTopWhere = (root: Locator, lower: ScreenId, upper: ScreenId) =>
+  root.evaluate((element, ids) => {
+    const [a, b] = ids.map((id) => element.querySelector(`[data-testid="screen-${id}"]`)!.getBoundingClientRect())
+    const left = Math.max(a.left, b.left)
+    const right = Math.min(a.right, b.right)
+    const top = Math.max(a.top, b.top)
+    const bottom = Math.min(a.bottom, b.bottom)
+    if (left >= right || top >= bottom) return null
+    const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2)
+    return hit?.closest<HTMLElement>('[data-testid^="screen-"]')?.dataset.testid ?? null
+  }, [lower, upper])
 
 test.describe('projects', () => {
   test("the pipeline draws the site's CI in tiers, and each stage opens its code", async ({ portfolioPage }) => {
@@ -123,7 +133,7 @@ test.describe('projects', () => {
     await portfolioPage.goto()
     const images = portfolioPage.projects.nudgeProject.getByRole('img')
 
-    await expect(images).toHaveCount(4)
+    await expect(images).toHaveCount(3)
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded()
       expect((await image.getAttribute('alt'))?.length).toBeGreaterThan(20)
@@ -132,43 +142,16 @@ test.describe('projects', () => {
     }
   })
 
-  test('the pieces hang side by side and above one another, none covering another', async ({ portfolioPage }) => {
+  test('the screens layer back to front: the project window, then Today, the phone over the project window', async ({ portfolioPage }) => {
     await portfolioPage.goto()
-    const ids = ['today', 'project', 'focus', 'phone', 'clip'] as const
-    await portfolioPage.projects.piece('clip').scrollIntoViewIfNeeded()
+    const { projects } = portfolioPage
+    // Instant: the site scrolls smoothly, and mid-scroll the overlaps are off screen.
+    await projects.screen('today').evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
 
-    const boxes = await Promise.all(ids.map(async (id) => (await portfolioPage.projects.piece(id).boundingBox())!))
-    // A salon hang, not a pile: every pair of pieces apart, frames and
-    // placards included, so each screen is seen whole.
-    boxes.forEach((box, i) => boxes.slice(i + 1).forEach((other, j) => {
-      expect(overlaps(box, other), `${ids[i]} and ${ids[i + 1 + j]}`).toBe(false)
-    }))
-    // Wide, Today and the phone share a row: the phone beside it, not under.
-    const [today, , , phone] = boxes
-    expect(phone.x).toBeGreaterThan(today.x + today.width)
-    // ...and starts before Today ends: in its row, not dropped to the next.
-    expect(phone.y).toBeLessThan(today.y + today.height)
-  })
-
-  test('the clip plays on a loop, muted, named for screen readers', async ({ portfolioPage }) => {
-    await portfolioPage.goto()
-    const video = portfolioPage.projects.piece('clip').locator('video')
-
-    await expect(video).toHaveAttribute('aria-label', /progress bar/)
-    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.muted && element.loop)).toBe(true)
-  })
-
-  test.describe('with reduced motion', () => {
-    // Inside contextOptions: Playwright 1.62 has no top-level reducedMotion
-    // option, and silently ignores one passed to test.use.
-    test.use({ contextOptions: { reducedMotion: 'reduce' } })
-
-    test('the clip is a still, with no video to start playing', async ({ portfolioPage }) => {
-      await portfolioPage.goto()
-      const clip = portfolioPage.projects.piece('clip')
-
-      await expect(clip.locator('video')).toHaveCount(0)
-      await expect(clip.getByRole('img', { name: /progress bar/ })).toHaveAttribute('src', /poster/)
-    })
+    // One scene, overlapping: where two screens cross, the nearer is on top.
+    expect(await onTopWhere(projects.nudgeProject, 'project', 'today')).toBe('screen-today')
+    expect(await onTopWhere(projects.nudgeProject, 'project', 'phone')).toBe('screen-phone')
+    // The phone stands clear of the Today window, covering none of it.
+    expect(await onTopWhere(projects.nudgeProject, 'today', 'phone')).toBeNull()
   })
 })
