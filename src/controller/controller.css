@@ -1,0 +1,25 @@
+/* The controller page's own ground, over the site's shared tokens: always
+   dark, set in Geist, and scrolled by script. */
+:root {
+  --sans: Geist, system-ui, sans-serif;
+  --heading: Geist, system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+  --soft: #a9afba;
+  --line: #343743;
+  --gutter: max(4vw, 20px);
+  scroll-behavior: auto;
+  scroll-padding-top: 0;
+}
+
+body {
+  overflow-x: clip;
+  font-size: 17px;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+@media (max-width: 359px) {
+  :root {
+    --gutter: 14px;
+  }
+}

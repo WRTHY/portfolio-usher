@@ -1,0 +1,47 @@
+/* Pulled down so the page's edge cuts through the last line. */
+.name {
+  display: block;
+  margin-bottom: -0.33em;
+  font-size: min(29vw, 22vh);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -0.04em;
+  line-height: 0.8;
+  letter-spacing: 0;
+
+  & + & {
+    margin-top: 0.06em;
+  }
+
+  b {
+    display: block;
+    font-weight: inherit;
+  }
+
+  i {
+    display: block;
+    font-style: normal;
+    font-weight: 300;
+    color: #b9aee0;
+    will-change: transform;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 760px) {
+  .name {
+    font-size: min(29vw, 27vh);
+  }
+}
