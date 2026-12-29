@@ -36,7 +36,7 @@ export function createReadThrough(onLeave: () => void) {
     /** True when the event is for the page, not the open item. */
     onWheel(event: WheelEvent, deltaY: number): boolean {
       if (!scroller) return true
-      const t = performance.now()
+      const t = event.timeStamp
       const room = hasRoom(event.target, scroller, deltaY > 0)
       const read = pushes.read(Math.abs(deltaY), t)
       if (read?.fresh) {

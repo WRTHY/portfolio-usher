@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { blendViews, viewAt } from './camera'
 import type { Key } from './camera'
+import { COARSEST, createFrameGovernor } from './frameGovernor'
 import { DECK_X, FADER, JOG, scaleOf, viewsFor } from './geometry'
 import type { View } from './geometry'
 import { fragmentShader, uniformNames } from './shader'
@@ -80,5 +81,24 @@ describe('camera', () => {
 describe('shader', () => {
   it('declares every uniform the renderer sets', () => {
     for (const name of uniformNames) expect(fragmentShader).toMatch(new RegExp(`uniform [^;]*\\b${name}\\b`))
+  })
+})
+
+describe('createFrameGovernor', () => {
+  const after = (frames: number[]) => {
+    const governor = createFrameGovernor()
+    return frames.map((ms) => governor.frame(ms)).filter((scale) => scale !== null)
+  }
+
+  it('leaves a board that keeps up alone, whatever one long frame does', () => {
+    expect(after([16, 16, 900, 16, 33, 16])).toEqual([])
+  })
+
+  it('draws coarser when frames stay slow, further the slower they are, down to a floor', () => {
+    const [mild] = after([50, 50, 50, 50])
+    const [harsh] = after([400, 400, 400, 400])
+    expect(mild).toBeLessThan(1)
+    expect(harsh).toBeLessThan(mild)
+    expect(Math.min(...after(Array(40).fill(1000)))).toBe(COARSEST)
   })
 })

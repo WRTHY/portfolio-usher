@@ -132,7 +132,9 @@ export function createThresholdScroll({ lenis, touch }: Options) {
   /** Lenis's virtualScroll option: false keeps an event from moving the page. */
   const onWheel = ({ event, deltaY }: VirtualScrollData): boolean => {
     if (!lenis || !track || paused || event.ctrlKey || !deltaY || !event.type.includes('wheel')) return true
-    const t = performance.now()
+    // When it was sent, not when it was handled: a busy page hands them over
+    // late and in clumps, which would look like pauses between pushes.
+    const t = event.timeStamp
     const y = lenis.targetScroll
     const size = Math.abs(deltaY)
     const span = spanAt(track, y)

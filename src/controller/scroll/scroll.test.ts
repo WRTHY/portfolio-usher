@@ -73,7 +73,11 @@ describe('createReadThrough', () => {
     Object.defineProperties(element, { scrollHeight: { value: contentHeight }, clientHeight: { value: 100 } })
     return element
   }
-  const wheel = (deltaY: number) => new WheelEvent('wheel', { deltaY, cancelable: true })
+  const wheel = (deltaY: number, at = 0) => {
+    const event = new WheelEvent('wheel', { deltaY, cancelable: true })
+    Object.defineProperty(event, 'timeStamp', { value: at })
+    return event
+  }
 
   it('scrolls the open item from anywhere, and keeps the page still', () => {
     const reading = createReadThrough(vi.fn())
@@ -86,20 +90,16 @@ describe('createReadThrough', () => {
   })
 
   it('leaves on a push that starts at the end, not on the one that got there', () => {
-    const now = vi.spyOn(performance, 'now').mockReturnValue(0)
     const onLeave = vi.fn()
     const reading = createReadThrough(onLeave)
     const element = scroller(150)
     reading.set(element)
     reading.onWheel(wheel(50), 50)
-    now.mockReturnValue(16)
-    expect(reading.onWheel(wheel(80), 80)).toBe(false)
+    expect(reading.onWheel(wheel(80, 16), 80)).toBe(false)
     expect(onLeave).not.toHaveBeenCalled()
 
-    now.mockReturnValue(900)
-    expect(reading.onWheel(wheel(80), 80)).toBe(true)
+    expect(reading.onWheel(wheel(80, 900), 80)).toBe(true)
     expect(onLeave).toHaveBeenCalledOnce()
-    now.mockRestore()
   })
 
   it('stays out of the way when nothing is open', () => {

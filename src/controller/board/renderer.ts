@@ -17,10 +17,13 @@ export type BoardState = {
 
 export type Board = {
   resize: () => void
+  /** Draws with fewer pixels, for a computer that can't keep up: 1 is full. */
+  setScale: (scale: number) => void
   draw: (state: BoardState) => void
 }
 
 const MAX_DENSITY = 1.5
+const BLANK: Board = { resize: () => {}, setScale: () => {}, draw: () => {} }
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)
@@ -38,12 +41,12 @@ export function createBoard(canvas: HTMLCanvasElement): Board {
   const program = gl?.createProgram()
   const vertex = gl && compile(gl, gl.VERTEX_SHADER, vertexShader)
   const fragment = gl && compile(gl, gl.FRAGMENT_SHADER, fragmentShader)
-  if (!gl || !program || !vertex || !fragment) return { resize: () => {}, draw: () => {} }
+  if (!gl || !program || !vertex || !fragment) return BLANK
 
   gl.attachShader(program, vertex)
   gl.attachShader(program, fragment)
   gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return { resize: () => {}, draw: () => {} }
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return BLANK
 
   // One triangle that covers the canvas.
   gl.useProgram(program)
@@ -57,12 +60,19 @@ export function createBoard(canvas: HTMLCanvasElement): Board {
     uniformNames.map((name) => [name, gl.getUniformLocation(program, name)]),
   ) as Record<(typeof uniformNames)[number], WebGLUniformLocation | null>
 
+  let scale = 1
+  const resize = () => {
+    const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY) * scale
+    canvas.width = Math.round(canvas.clientWidth * density)
+    canvas.height = Math.round(canvas.clientHeight * density)
+    gl.viewport(0, 0, canvas.width, canvas.height)
+  }
+
   return {
-    resize() {
-      const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY)
-      canvas.width = Math.round(canvas.clientWidth * density)
-      canvas.height = Math.round(canvas.clientHeight * density)
-      gl.viewport(0, 0, canvas.width, canvas.height)
+    resize,
+    setScale(next) {
+      scale = next
+      resize()
     },
     draw({ view, lamp, glow, flash, dials, blades, levels, volumes, knobs }) {
       const { shade } = view

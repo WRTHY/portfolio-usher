@@ -1,6 +1,7 @@
 import Lenis from 'lenis'
 import { blendViews, viewAt } from './board/camera'
 import type { Key } from './board/camera'
+import { createFrameGovernor } from './board/frameGovernor'
 import { CUE, DECK_X, FADER, JOG, KNOB, VOLUME, scaleOf, viewsFor } from './board/geometry'
 import type { View, Views } from './board/geometry'
 import { createBoard } from './board/renderer'
@@ -75,6 +76,7 @@ export function createController(root: HTMLElement, options: Options) {
   const touch = window.matchMedia('(hover: none)').matches
   const hovers = window.matchMedia('(hover: hover)')
   const board = createBoard(canvas)
+  const governor = createFrameGovernor()
 
   const reading = createReadThrough(options.onLeaveReading)
   let modal = false
@@ -497,6 +499,8 @@ export function createController(root: HTMLElement, options: Options) {
         lastY = hop.to
       } else if (hop.from && t - hop.landed > HOP - HOP_CLEAR) hop = null
     }
+    const coarser = calm ? null : governor.frame(t - previous)
+    if (coarser) board.setScale(coarser)
     const dt = clamp((t - previous) / 1000, 0, 0.05)
     const y = window.scrollY
     const dy = y - lastY
