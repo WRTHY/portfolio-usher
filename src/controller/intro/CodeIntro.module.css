@@ -1,0 +1,81 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  font: 400 clamp(13px, 1.35vw, 17px) / 1.9 var(--mono);
+  color: var(--soft);
+  background: rgb(22 23 29 / 0.95);
+
+  &[data-done] {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 700ms,
+      visibility 0s 700ms;
+  }
+
+  p {
+    min-height: 1.9em;
+  }
+
+  b {
+    font-weight: 500;
+    color: var(--text-h);
+  }
+
+  i {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  ol {
+    min-height: 9.5em;
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-h);
+  }
+
+  li {
+    display: flex;
+    gap: 0.8em;
+  }
+
+  svg {
+    flex: none;
+    width: 1em;
+    height: 1.9em;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    scale: 0;
+    transition: scale 380ms var(--ease-spring);
+  }
+
+  li[data-passed] svg {
+    scale: 1;
+  }
+}
+
+.run {
+  width: min(46rem, 100% - 40px);
+}
+
+.summary {
+  color: var(--accent);
+}
+
+.skip {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}

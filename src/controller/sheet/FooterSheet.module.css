@@ -1,0 +1,229 @@
+/* One material for the strip and the sheet, so one can stand in for the
+   other without the swap being seen. */
+.glass {
+  --round: 26px;
+  border: 0;
+  border-radius: var(--round) var(--round) 0 0;
+  color: var(--text-h);
+  background:
+    radial-gradient(640px circle at var(--mx, 50%) var(--my, 0), rgb(167 139 250 / 0.2), transparent 70%),
+    linear-gradient(rgb(98 80 150 / 0.42), rgb(58 44 98 / 0.5) 160px, rgb(34 25 62 / 0.72));
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  backdrop-filter: blur(30px) saturate(1.5);
+  box-shadow: 0 -14px 50px rgb(10 6 24 / 0.35);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 1px 0 rgb(226 214 255 / 0.2),
+      inset 0 14px 22px -16px rgb(226 214 255 / calc(0.16 + var(--hot, 0) * 0.3));
+  }
+}
+
+.peek {
+  position: fixed;
+  z-index: 19;
+  inset: auto 0 -14px;
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 600ms var(--ease-out);
+
+  &:focus-visible {
+    outline: 0;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-8px);
+    }
+  }
+}
+
+:global([data-intro]) .peek {
+  opacity: 0;
+}
+
+.grip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 0;
+  }
+}
+
+.peek::after,
+.grip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 4px;
+  background: rgb(226 214 255 / 0.34);
+  transition:
+    transform 600ms var(--ease-out),
+    background 400ms;
+}
+
+:is(.peek, .grip):is(:hover, :focus-visible)::after {
+  transform: scaleX(1.35);
+  background: rgb(236 228 255 / 0.8);
+}
+
+/* Clipped, so the page doesn't grow while the sheet slides; the padding
+   leaves room for its shadow. */
+.tray {
+  margin-top: -86px;
+  padding-top: 60px;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.sheet {
+  position: relative;
+  z-index: 30;
+  pointer-events: auto;
+  min-height: 50svh;
+  padding: clamp(34px, 4.7vh, 56px) var(--gutter) 0;
+  display: grid;
+  grid-template: auto 1fr / 1fr auto;
+  gap: clamp(26px, 4.4vh, 56px) 8vw;
+  align-items: start;
+  overflow: clip;
+  outline: none;
+  transition: opacity 160ms;
+
+  &[data-gone] {
+    opacity: 0;
+  }
+
+  &[data-over] {
+    position: fixed;
+    inset: auto 0 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+/* A light dim while the sheet covers the page. A click there lowers it. */
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  background: rgb(12 9 22 / 0.42);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 250ms,
+    visibility 0s 250ms;
+
+  &[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 250ms;
+  }
+}
+
+.mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.16em;
+  margin-left: -0.06em;
+  font-size: clamp(48px, min(6vw, 9.4vh), 104px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.05em;
+
+  svg {
+    width: 0.72em;
+    height: 0.72em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  &:hover svg {
+    transform: translate(0.09em, -0.09em) scale(1.08);
+  }
+}
+
+.reach p {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 300;
+  color: #beb4d6;
+}
+
+.columns {
+  display: flex;
+  gap: clamp(28px, 4.4vw, 84px);
+  padding-top: clamp(0px, 0.9vw, 14px);
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    min-height: 32px;
+    font-size: clamp(16px, 1.2vw, 20px);
+    font-weight: 300;
+    color: #ddd6ee;
+    transform-origin: 0 50%;
+    transition: transform 450ms var(--ease-out);
+  }
+}
+
+.signature {
+  grid-column: 1 / -1;
+  align-self: end;
+}
+
+@media (max-width: 760px) {
+  .sheet {
+    grid-template: auto auto 1fr / 1fr;
+    gap: 18px;
+  }
+
+  .columns {
+    gap: 22vw;
+
+    a {
+      min-height: 44px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek,
+  .peek::after,
+  .grip::after,
+  .sheet,
+  .shade,
+  .mail svg,
+  .columns a {
+    transition: none;
+  }
+}

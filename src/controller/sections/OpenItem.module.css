@@ -1,0 +1,132 @@
+/* The item is its own scroll box, always: open, its write-up can be taller
+   than the screen, and folding shut it still is for a moment. The padding
+   keeps focus rings and shadows from being cut at its edges. */
+.item {
+  --edge: 12px;
+  max-height: var(--item-height);
+  margin: calc(var(--edge) * -1);
+  padding: var(--edge);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  cursor: pointer;
+
+  &[data-open] {
+    mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
+  }
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 28px;
+  align-items: start;
+
+  h3 {
+    margin: 0;
+    font-size: clamp(28px, 4.2vw, 68px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    transition: font-size 440ms var(--ease-out);
+  }
+
+  /* Open, the name steps back and the write-up gets the room. */
+  .item[data-open] & h3 {
+    font-size: clamp(24px, 2.6vw, 42px);
+  }
+
+  h3.small {
+    font-size: clamp(25px, 2.5vw, 40px);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  span {
+    display: block;
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--soft);
+  }
+}
+
+.toggle {
+  margin-top: 0.2em;
+  border-width: 1px;
+  border-color: var(--line);
+}
+
+.item:hover .toggle:not(:hover) {
+  border-color: var(--accent);
+}
+
+.line {
+  max-width: 44ch;
+  margin-top: 22px;
+  font-size: clamp(17px, 1.6vw, 24px);
+  color: var(--text-h);
+
+  .item:has(.picture) & {
+    max-width: 42ch;
+    margin: 10px 0 8px;
+    font-size: 17px;
+    color: #c9cdd6;
+  }
+}
+
+.picture {
+  height: min(46vh, 34vw);
+  aspect-ratio: 16 / 10;
+  max-width: 100%;
+  margin-bottom: 24px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #1c1e26;
+  box-shadow: 0 0 0 1px var(--line);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+}
+
+.region {
+  cursor: auto;
+}
+
+.details {
+  display: grid;
+  gap: 24px;
+  padding: 24px 0 40px;
+
+  > p:first-child {
+    color: var(--text-h);
+  }
+}
+
+@media (max-width: 760px) {
+  .line {
+    margin-top: 12px;
+  }
+
+  .head span {
+    margin-top: 8px;
+  }
+
+  .picture {
+    height: auto;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head h3 {
+    transition: none;
+  }
+}

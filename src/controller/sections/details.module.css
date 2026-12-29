@@ -1,0 +1,102 @@
+.points {
+  display: grid;
+  gap: 12px;
+  max-width: 68ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding-left: 20px;
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.7em;
+      width: 8px;
+      height: 2px;
+      background: var(--accent);
+    }
+  }
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  color: var(--text-h);
+
+  small {
+    display: block;
+    font-size: 15px;
+    color: var(--soft);
+  }
+}
+
+.more {
+  max-width: 68ch;
+  font-size: 15px;
+  color: var(--soft);
+
+  span {
+    display: block;
+    color: var(--text-h);
+  }
+}
+
+.link {
+  display: inline-block;
+  padding: 9px 0;
+  font-weight: 500;
+  color: var(--text-h);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent);
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.heading {
+  margin: 0 0 -12px;
+  font: 500 1rem / 1.3 var(--sans);
+  color: var(--text-h);
+}
+
+/* The two projects without a screenshot. */
+.tiers,
+.target {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 6%;
+  font: 500 clamp(11px, 1.05vw, 17px) / 1.9 var(--mono);
+  color: var(--text-h);
+
+  b {
+    font-weight: 500;
+    color: var(--accent);
+  }
+}
+
+.target {
+  background: #6d28d9;
+
+  b {
+    color: #e6dcff;
+  }
+}
+
+@media (max-width: 760px) {
+  .tiers,
+  .target {
+    font-size: clamp(10px, 2.9vw, 16px);
+  }
+}

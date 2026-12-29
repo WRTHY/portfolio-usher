@@ -1,0 +1,149 @@
+/* The page is a camera path over one controller; each section pins while its
+   control is used, and its height is how far there is to scroll in it. */
+.board {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 62% 45%, #33206a, #16171d 48%);
+}
+
+.controller section[tabindex] {
+  outline: none;
+}
+
+.top {
+  height: 150svh;
+}
+
+.experience {
+  height: 340svh;
+}
+
+.projects {
+  height: 280svh;
+}
+
+.cases {
+  height: 340svh;
+}
+
+.wholeBoard {
+  height: 100svh;
+  pointer-events: none;
+}
+
+/* A finger has no threshold, so touch gets a little more room per item. */
+@media (hover: none) {
+  .experience,
+  .cases {
+    height: 400svh;
+  }
+
+  .projects {
+    height: 340svh;
+  }
+}
+
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+.mixer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.deck {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wheel {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+/* The content beside a wheel: two thirds of the screen. */
+.side {
+  --item-height: calc(100svh - 76px - 40px);
+  position: absolute;
+  inset: 76px var(--gutter) 40px 39%;
+  display: grid;
+  align-content: center;
+  pointer-events: none;
+
+  .projects & {
+    inset: 76px 39% 40px var(--gutter);
+  }
+}
+
+/* Every item in the same place, one shown at a time. */
+.stack {
+  display: grid;
+  align-items: start;
+
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    will-change: transform, opacity;
+  }
+
+  > [data-now] {
+    pointer-events: auto;
+  }
+
+  .projects & {
+    align-items: center;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 760px) {
+  .side {
+    --item-height: calc(57svh - 40px);
+    inset: 43% var(--gutter) 40px;
+    align-content: start;
+
+    .projects & {
+      --item-height: calc(100svh - 126px);
+      inset: 86px var(--gutter) auto;
+    }
+
+    /* Open, an item takes the screen. */
+    &:has([data-open]),
+    .projects &:has([data-open]) {
+      --item-height: calc(100svh - 126px);
+      inset: 86px 0 40px;
+      padding: 0 var(--gutter);
+      background: rgb(22 23 29 / 0.94);
+    }
+  }
+
+  .stack,
+  .projects .stack {
+    align-items: start;
+  }
+}

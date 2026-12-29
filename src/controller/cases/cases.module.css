@@ -1,0 +1,279 @@
+.card {
+  --w: min(34vw, 500px);
+  --h: min(38vh, 340px);
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  padding: clamp(18px, 2vw, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  container-type: inline-size;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: var(--text-h);
+  cursor: pointer;
+  will-change: transform;
+  /* Record grooves under a purple light. */
+  background:
+    repeating-radial-gradient(circle at var(--light), rgb(255 255 255 / 0.05) 0 1px, transparent 1px 15px),
+    radial-gradient(circle at var(--light), #6d28d9, transparent 58%), #1d1f28;
+  box-shadow:
+    0 0 0 1px #3c3f4e,
+    0 30px 60px -10px rgb(6 6 10 / 0.7);
+  transition: box-shadow 1s;
+
+  &:nth-of-type(4n + 1) {
+    --light: 86% 8%;
+  }
+  &:nth-of-type(4n + 2) {
+    --light: 12% 0%;
+  }
+  &:nth-of-type(4n + 3) {
+    --light: 100% 62%;
+  }
+  &:nth-of-type(4n) {
+    --light: 58% -8%;
+  }
+
+  &[data-front] {
+    box-shadow:
+      0 0 0 1px #8b5cf6,
+      0 30px 70px -10px rgb(6 6 10 / 0.8);
+  }
+
+  strong {
+    display: block;
+    font-size: min(14.2cqw, 88px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+    opacity: calc(0.3 + 0.7 * var(--near, 1));
+  }
+
+  span {
+    margin-top: 10px;
+    max-width: 38ch;
+    font-size: 16px;
+    line-height: 1.4;
+    opacity: var(--near, 1);
+  }
+}
+
+/* The front card opens, like everything else with a "+". */
+.plus {
+  position: absolute;
+  top: clamp(18px, 2vw, 28px);
+  right: clamp(18px, 2vw, 28px);
+  width: 14px;
+  height: 14px;
+  opacity: calc(0.75 * var(--near, 1));
+  transition: rotate 320ms var(--ease-out);
+
+  .card[data-front]:hover & {
+    rotate: 90deg;
+  }
+}
+
+.fader {
+  position: absolute;
+  margin: 0;
+  translate: -50% -50%;
+  opacity: 0;
+  cursor: grab;
+  appearance: none;
+  touch-action: pan-y;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--cap-width);
+    height: var(--cap-height);
+  }
+
+  &::-moz-range-thumb {
+    border: 0;
+    width: var(--cap-width);
+    height: var(--cap-height);
+  }
+}
+
+/* The board draws the crossfader; this shows its focus. */
+.faderRing {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 12px;
+  pointer-events: none;
+
+  .fader:focus-visible + & {
+    outline: 2px solid var(--accent);
+  }
+}
+
+.reader {
+  width: min(880px, 100%);
+  max-width: none;
+  height: 88svh;
+  max-height: none;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  overflow: hidden;
+  color: #ddd6ee;
+  background: linear-gradient(rgb(72 58 116 / 0.72), rgb(36 28 64 / 0.86) 260px);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  backdrop-filter: blur(30px) saturate(1.5);
+  box-shadow:
+    0 -14px 50px rgb(10 6 24 / 0.35),
+    inset 0 1px 0 rgb(226 214 255 / 0.2);
+
+  &[open] {
+    animation: rise 425ms cubic-bezier(0.22, 0.9, 0.24, 1);
+  }
+
+  &::backdrop {
+    background: rgb(12 9 22 / 0.42);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.page {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(28px, 5vw, 64px) clamp(20px, 6vw, 80px) 80px;
+  font-size: 17px;
+  line-height: 1.6;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(226 214 255 / 0.3) transparent;
+
+  h3 {
+    margin: 0 56px 16px 0;
+    font-size: clamp(26px, 3.4vw, 42px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+}
+
+.close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(36 28 64 / 0.7);
+  color: var(--text-h);
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.summary {
+  font-size: 19px;
+  color: var(--text-h);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 48px;
+  margin: 32px 0;
+
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  dt {
+    font-size: 15px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: -0.03em;
+    color: var(--text-h);
+  }
+}
+
+.phases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px 28px;
+  margin: 0 0 32px;
+  padding: 0 0 0 1.2em;
+  color: var(--text-h);
+
+  small {
+    display: block;
+    font-size: 15px;
+    color: #beb4d6;
+  }
+}
+
+.prose {
+  margin-top: 32px;
+
+  h4 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  p + p {
+    margin-top: 1em;
+  }
+}
+
+@media (max-width: 760px) {
+  .card {
+    --w: 58vw;
+    --h: 32vh;
+    top: 42%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .plus {
+    transition: none;
+  }
+
+  .reader[open] {
+    animation: none;
+  }
+}

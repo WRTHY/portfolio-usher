@@ -1,0 +1,84 @@
+/* The knobs and sliders are see-through: the board draws them underneath.
+   The cue buttons are real elements riding on the board. */
+.knob,
+.volume {
+  position: absolute;
+  translate: -50% -50%;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &[data-held] {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.knob {
+  border-radius: 50%;
+  touch-action: pan-y;
+}
+
+.volume {
+  border-radius: 10px;
+  touch-action: none;
+}
+
+.cue {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #262833;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    inset 0 0 0 1px #4a4e60,
+    inset 0 1px 0 1px rgb(255 255 255 / 0.1),
+    0 3px 0 #101116,
+    0 6px 14px -4px rgb(0 0 0 / 0.6);
+  transition:
+    transform 320ms var(--ease-spring),
+    box-shadow 320ms var(--ease-spring),
+    background-color 250ms,
+    filter 150ms;
+
+  /* A larger target than it looks. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+
+  &:hover {
+    filter: brightness(1.15);
+  }
+
+  &[data-down] {
+    transform: translateY(3px) scale(0.99);
+    background: #7c3aed;
+    box-shadow:
+      inset 0 0 0 1px #a78bfa,
+      inset 0 1px 0 1px rgb(255 255 255 / 0.2),
+      0 0 0 #101116,
+      0 0 26px 2px rgb(124 58 237 / 0.6);
+    transition:
+      transform 60ms ease-out,
+      box-shadow 60ms ease-out,
+      background-color 60ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue,
+  .cue[data-down] {
+    transition: none;
+  }
+}
