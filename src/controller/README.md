@@ -33,3 +33,9 @@ Run `npm run dev` and open `/controller.html`; add `?intro` to replay the intro.
 `ControllerPage` renders the parts with React. `createController` finds them by `data-part`, then runs one loop that
 reads the scroll, moves the camera, draws the board and moves the content over it. React hears back only when something
 it renders has to change: the section, the front card, an open item that was scrolled away from.
+
+## Not carried over yet
+
+- The Skills & tools strip and the education row from Experience.
+- Light mode: this version is always dark.
+- SoundCloud and YouTube in the footer, until there are links for them.
