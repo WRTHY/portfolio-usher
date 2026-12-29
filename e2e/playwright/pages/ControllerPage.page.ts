@@ -67,16 +67,20 @@ export class ControllerPage {
   }
 
   /** A trackpad swipe: a burst of wheel events that fades out, as one sends
-   *  after the fingers lift. Dispatched in the page, so its timing doesn't
-   *  depend on how fast the test runner is. */
+   *  after the fingers lift. Each is stamped with when a trackpad would have
+   *  sent it, as real ones are: on a slow machine they're handled late, and
+   *  without the stamps one swipe could look like two. */
   async swipe(strength: number, events = 60) {
     await this.page.evaluate(
       async ([size, count]) => {
         const target = document.elementFromPoint(innerWidth / 2, innerHeight / 2) ?? document.body
+        const started = performance.now()
         for (let i = 0; i < count; i++) {
           const deltaY = size * Math.pow(0.95, i)
           if (Math.abs(deltaY) < 1) break
-          target.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true }))
+          const event = new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true })
+          Object.defineProperty(event, 'timeStamp', { value: started + i * 16 })
+          target.dispatchEvent(event)
           await new Promise((resolve) => setTimeout(resolve, 16))
         }
       },
